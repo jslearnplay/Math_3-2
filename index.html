@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三下資優數學進階學習寶典（康軒版全 9 單元）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FDFBF7',
+            ink: '#1E293B',
+            indigoMain: '#4F46E5',
+            warmAmber: '#F59E0B',
+            emeraldOk: '#10B981',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      background-image: radial-gradient(#E2E8F0 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px 4px; }
+    .frac .den { padding: 1px 4px 0 4px; }
+    .mixed { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 2px; font-weight: 600; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row font-sans antialiased">
+
+  <!-- 手機版頂部導覽列 -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <button id="mobileMenuBtn" class="p-2 rounded-xl bg-indigo-50 text-indigoMain hover:bg-indigo-100 transition" aria-label="開啟選單">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="font-bold text-slate-800 text-base truncate px-2">🧭 三下資優數學寶典</div>
+    <div id="mobileProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">0/54</div>
+  </header>
+
+  <!-- 手機版遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden md:hidden"></div>
+
+  <!-- 左側固定／抽屜式單元導覽列 -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-lg md:shadow-none">
+    <div class="p-5 border-b border-slate-100 bg-gradient-to-br from-indigo-50/70 to-amber-50/50">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-wider text-indigoMain bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1">康軒版 ‧ 全 9 單元</span>
+          <h1 class="text-lg font-extrabold text-slate-800 leading-tight">三下資優數學寶典</h1>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60" aria-label="關閉選單">✕</button>
+      </div>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+          <span>探險總進度</span>
+          <span id="sidebarProgressText" class="text-indigoMain">0 / 54 題</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sidebarProgressBar" class="h-full bg-emeraldOk transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+    <nav id="navList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+    <div class="p-3 border-t border-slate-100 text-center text-xs text-slate-400">進度自動儲存於本機瀏覽器</div>
+  </aside>
+
+  <!-- 右側主內容區 -->
+  <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full"></main>
+
+  <!-- 自訂重設進度確認彈窗 -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">⚠️</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-2">確定要重設所有學習進度嗎？</h3>
+      <p class="text-sm text-slate-600 mb-6">這將會清除目前已標記學會的挑戰題紀錄（共 54 題），且無法復原。</p>
+      <div class="flex justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量吐司提示 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // ==========================================
+    // 1. 數學排版輔助工具
+    // ==========================================
+    function F(n, d, w) {
+      var f = '<span class="frac"><span class="num">' + n + '</span><span class="den">' + d + '</span></span>';
+      return (w !== undefined && w !== '') ? '<span class="mixed">' + w + f + '</span>' : f;
+    }
+
+    // ==========================================
+    // 2. 內嵌 SVG 視覺圖解庫（全 9 單元 27 張向量圖）
+    // ==========================================
+    const SVGS = {
+      // 單元 1：分數的加減
+      u1_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">長條蛋糕切 3 等格：第二刀只切「剩下的 2 格」</text>
+        <rect x="40" y="30" width="160" height="44" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="120" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">哥哥吃掉 (1/3)</text>
+        <rect x="200" y="30" width="160" height="44" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="280" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">弟弟吃掉 (1/3)</text>
+        <rect x="360" y="30" width="160" height="44" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="440" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">最後剩下 (1/3)</text>
+        <path d="M204,80 L204,90 L516,90 L516,80" fill="none" stroke="#F59E0B" stroke-width="2"/>
+        <text x="360" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">「剩下的」共 2 格，取一半 (1/2) ＝ 1 格（佔原本的 1/3）</text>
+      </svg>`,
+      u1_s2: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">湊 1 配對法：分子相加 ＝ 9 的先綁成整數 1</text>
+        <rect x="24" y="42" width="66" height="34" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="57" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">2/9</text>
+        <rect x="110" y="42" width="66" height="34" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="143" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">5/9</text>
+        <rect x="196" y="42" width="66" height="34" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="229" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">7/9</text>
+        <rect x="282" y="42" width="66" height="34" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="315" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">4/9</text>
+        <rect x="368" y="42" width="66" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="401" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">5/9</text>
+        <path d="M57,40 Q143,18 229,40" fill="none" stroke="#4F46E5" stroke-width="2"/>
+        <path d="M143,78 Q229,102 315,78" fill="none" stroke="#10B981" stroke-width="2"/>
+        <rect x="452" y="38" width="90" height="42" rx="8" fill="#4F46E5"/><text x="497" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFF">2 又 5/9</text>
+        <text x="229" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">(2/9+7/9)＝1 ＋ (5/9+4/9)＝1 ＋ 5/9 ＝ 2又5/9</text>
+      </svg>`,
+      u1_s3: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">吃掉 3/8 剩 5/8（5 份 ＝ 20 顆）→ 1 份 ＝ 4 顆</text>
+        <rect x="30" y="32" width="52" height="36" fill="#E2E8F0" stroke="#64748B"/><text x="56" y="55" text-anchor="middle" font-size="11" fill="#475569">吃掉</text>
+        <rect x="82" y="32" width="52" height="36" fill="#E2E8F0" stroke="#64748B"/><text x="108" y="55" text-anchor="middle" font-size="11" fill="#475569">吃掉</text>
+        <rect x="134" y="32" width="52" height="36" fill="#E2E8F0" stroke="#64748B"/><text x="160" y="55" text-anchor="middle" font-size="11" fill="#475569">吃掉</text>
+        <rect x="186" y="32" width="52" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="212" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4顆</text>
+        <rect x="238" y="32" width="52" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="264" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4顆</text>
+        <rect x="290" y="32" width="52" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="316" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4顆</text>
+        <rect x="342" y="32" width="52" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="368" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4顆</text>
+        <rect x="394" y="32" width="52" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="420" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4顆</text>
+        <rect x="460" y="28" width="76" height="44" rx="8" fill="#4F46E5"/><text x="498" y="48" text-anchor="middle" font-size="11" fill="#E0E7FF">原本 8 份</text><text x="498" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">32 顆</text>
+        <text x="280" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">1 份 ＝ 20 ÷ 5 ＝ 4 顆　⇒　全部 ＝ 4 × 8 ＝ 32 顆</text>
+      </svg>`,
+
+      // 單元 2：除法
+      u2_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">餘數邊界尺（除數＝7）：合法餘數為 1 ～ 6</text>
+        <rect x="92" y="34" width="290" height="40" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <line x1="30" y1="54" x2="530" y2="54" stroke="#334155" stroke-width="2"/>
+        <circle cx="52" cy="54" r="12" fill="#F1F5F9" stroke="#94A3B8"/><text x="52" y="58" text-anchor="middle" font-size="12" fill="#64748B">0</text>
+        <circle cx="112" cy="54" r="13" fill="#10B981"/><text x="112" y="59" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF">1</text>
+        <circle cx="162" cy="54" r="12" fill="#FFF" stroke="#10B981"/><text x="162" y="58" text-anchor="middle" font-size="12" font-weight="700">2</text>
+        <circle cx="212" cy="54" r="12" fill="#FFF" stroke="#10B981"/><text x="212" y="58" text-anchor="middle" font-size="12" font-weight="700">3</text>
+        <circle cx="262" cy="54" r="12" fill="#FFF" stroke="#10B981"/><text x="262" y="58" text-anchor="middle" font-size="12" font-weight="700">4</text>
+        <circle cx="312" cy="54" r="12" fill="#FFF" stroke="#10B981"/><text x="312" y="58" text-anchor="middle" font-size="12" font-weight="700">5</text>
+        <circle cx="362" cy="54" r="13" fill="#F59E0B"/><text x="362" y="59" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF">6</text>
+        <line x1="402" y1="28" x2="402" y2="80" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="4,2"/>
+        <rect x="418" y="38" width="112" height="32" rx="6" fill="#FEE2E2" stroke="#EF4444"/><text x="474" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">除數＝7 (禁區)</text>
+        <text x="150" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">最小：7×28＋1 ＝ 197</text>
+        <text x="390" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">最大：7×28＋6 ＝ 202</text>
+      </svg>`,
+      u2_s2: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="14" width="245" height="92" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="142" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">商為二位數（百位不夠除）</text>
+        <text x="142" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">首位 □ ＜ 除數 6</text>
+        <text x="142" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">可填 1~5 ⇒ 最大填 5</text>
+        <circle cx="280" cy="60" r="15" fill="#4F46E5"/><text x="280" y="65" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFF">VS</text>
+        <rect x="295" y="14" width="245" height="92" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="417" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">商為三位數（百位夠除）</text>
+        <text x="417" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">首位 □ ≥ 除數 6</text>
+        <text x="417" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">可填 6~9 ⇒ 最小填 6</text>
+      </svg>`,
+      u2_s3: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">週期 ＝ 5（整除餘 0 對應最後一個「紫」）</text>
+        <rect x="30" y="30" width="90" height="34" rx="6" fill="#FEE2E2" stroke="#EF4444"/><text x="75" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">餘 1：紅</text>
+        <rect x="132" y="30" width="90" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6"/><text x="177" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">餘 2：藍</text>
+        <rect x="234" y="30" width="90" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/><text x="279" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">餘 3：黃</text>
+        <rect x="336" y="30" width="90" height="34" rx="6" fill="#DCFCE7" stroke="#22C55E"/><text x="381" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">餘 4：綠</text>
+        <rect x="438" y="30" width="90" height="34" rx="6" fill="#F3E8FF" stroke="#9333EA" stroke-width="2.5"/><text x="483" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="#7E22CE">餘 0：紫</text>
+        <text x="160" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">138÷5＝27…3 ⇒ 黃色</text>
+        <text x="405" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#7E22CE">135÷5＝27…0 ⇒ 紫色</text>
+      </svg>`,
+
+      // 單元 3：尋找規律
+      u3_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">逐層標差：第一層差值為連續奇數 (+3, +5, +7, +9…)</text>
+        <rect x="20" y="28" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="47" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">2</text>
+        <rect x="96" y="28" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="123" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">5</text>
+        <rect x="172" y="28" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="199" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">10</text>
+        <rect x="248" y="28" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="275" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">17</text>
+        <rect x="324" y="28" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="351" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">26</text>
+        <rect x="400" y="28" width="54" height="30" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="427" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">37</text>
+        <rect x="476" y="28" width="54" height="30" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="503" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">50</text>
+        <path d="M47,60 Q85,90 123,60" fill="none" stroke="#F59E0B" stroke-width="1.8"/><text x="85" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">+3</text>
+        <path d="M123,60 Q161,90 199,60" fill="none" stroke="#F59E0B" stroke-width="1.8"/><text x="161" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">+5</text>
+        <path d="M199,60 Q237,90 275,60" fill="none" stroke="#F59E0B" stroke-width="1.8"/><text x="237" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">+7</text>
+        <path d="M275,60 Q313,90 351,60" fill="none" stroke="#F59E0B" stroke-width="1.8"/><text x="313" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">+9</text>
+        <path d="M351,60 Q389,90 427,60" fill="none" stroke="#10B981" stroke-width="1.8" stroke-dasharray="3,2"/><text x="389" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">+11</text>
+        <path d="M427,60 Q465,90 503,60" fill="none" stroke="#10B981" stroke-width="1.8" stroke-dasharray="3,2"/><text x="465" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">+13</text>
+      </svg>`,
+      u3_s2: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="120" y="16" font-size="11.5" font-weight="700" fill="#4F46E5">奇數項 (圓圈)：每次 +3</text>
+        <circle cx="46" cy="62" r="18" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="46" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">3</text>
+        <rect x="92" y="46" width="38" height="32" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="111" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">20</text>
+        <circle cx="176" cy="62" r="18" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="176" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">6</text>
+        <rect x="222" y="46" width="38" height="32" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="241" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">18</text>
+        <circle cx="306" cy="62" r="18" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="306" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">9</text>
+        <rect x="352" y="46" width="38" height="32" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="371" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">16</text>
+        <circle cx="436" cy="62" r="18" fill="#4F46E5"/><text x="436" y="67" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">12</text>
+        <rect x="482" y="46" width="38" height="32" rx="4" fill="#F59E0B"/><text x="501" y="67" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">14</text>
+        <path d="M46,42 Q111,22 176,42" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+        <path d="M176,42 Q241,22 306,42" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+        <path d="M306,42 Q371,22 436,42" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-dasharray="3,2"/>
+        <path d="M111,80 Q176,104 241,80" fill="none" stroke="#F59E0B" stroke-width="1.8"/>
+        <path d="M241,80 Q306,104 371,80" fill="none" stroke="#F59E0B" stroke-width="1.8"/>
+        <path d="M371,80 Q436,104 501,80" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="3,2"/>
+        <text x="120" y="116" font-size="11.5" font-weight="700" fill="#B45309">偶數項 (方框)：每次 -2</text>
+      </svg>`,
+      u3_s3: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">固定頭 (紅 1 根) ＋ 每多 1 個正方形加 1 個「ㄇ」字 (藍 3 根)</text>
+        <line x1="65" y1="34" x2="65" y2="78" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+        <polyline points="70,34 114,34 114,78 70,78" fill="none" stroke="#4F46E5" stroke-width="3.5" stroke-linejoin="round"/>
+        <polyline points="122,34 166,34 166,78 122,78" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linejoin="round"/>
+        <polyline points="174,34 218,34 218,78 174,78" fill="none" stroke="#4F46E5" stroke-width="3.5" stroke-linejoin="round"/>
+        <text x="65" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EF4444">頭1</text>
+        <text x="92" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">+3</text>
+        <text x="144" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10B981">+3</text>
+        <text x="196" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">+3</text>
+        <rect x="255" y="30" width="275" height="68" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="392" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">通則：1 ＋ 3 × n</text>
+        <text x="392" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#10B981">10 個正方形 ＝ 1＋3×10 ＝ 31 根</text>
+      </svg>`,
+
+      // 單元 4：公斤和公克
+      u4_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <rect x="64" y="12" width="166" height="84" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="4,2"/>
+        <rect x="238" y="54" width="150" height="42" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="16" y="38" font-size="12" font-weight="700" fill="#475569">第1次</text>
+        <rect x="72" y="20" width="46" height="26" rx="13" fill="#FEE2E2" stroke="#EF4444"/><text x="95" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">蘋果</text>
+        <rect x="124" y="20" width="46" height="26" rx="13" fill="#FFEDD5" stroke="#F97316"/><text x="147" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">橘子</text>
+        <rect x="176" y="20" width="46" height="26" rx="13" fill="#FFEDD5" stroke="#F97316"/><text x="199" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">橘子</text>
+        <text x="412" y="38" font-size="13" font-weight="700" fill="#1E293B">＝ 520 g</text>
+        <text x="16" y="80" font-size="12" font-weight="700" fill="#475569">第2次</text>
+        <rect x="72" y="62" width="46" height="26" rx="13" fill="#FEE2E2" stroke="#EF4444"/><text x="95" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">蘋果</text>
+        <rect x="124" y="62" width="46" height="26" rx="13" fill="#FFEDD5" stroke="#F97316"/><text x="147" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">橘子</text>
+        <rect x="176" y="62" width="46" height="26" rx="13" fill="#FFEDD5" stroke="#F97316"/><text x="199" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">橘子</text>
+        <rect x="244" y="62" width="44" height="26" rx="13" fill="#FDE68A" stroke="#D97706"/><text x="266" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">橘</text>
+        <rect x="292" y="62" width="44" height="26" rx="13" fill="#FDE68A" stroke="#D97706"/><text x="314" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">橘</text>
+        <rect x="340" y="62" width="44" height="26" rx="13" fill="#FDE68A" stroke="#D97706"/><text x="362" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">橘</text>
+        <text x="412" y="80" font-size="13" font-weight="700" fill="#1E293B">＝ 880 g</text>
+        <text x="280" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">同去相同部分 → 3 顆橘子 ＝ 360g ⇒ 橘 120g、蘋 280g</text>
+      </svg>`,
+      u4_s2: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <rect x="30" y="16" width="66" height="32" fill="#BAE6FD" stroke="#0284C7"/><text x="63" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">一半水</text>
+        <rect x="30" y="48" width="66" height="32" fill="#7DD3FC" stroke="#0284C7"/><text x="63" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">一半水</text>
+        <rect x="30" y="80" width="66" height="22" fill="#E2E8F0" stroke="#475569"/><text x="63" y="95" text-anchor="middle" font-size="10.5" font-weight="700">空水壺</text>
+        <text x="63" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">950g</text>
+        <text x="128" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F59E0B">喝一半→</text>
+        <rect x="160" y="16" width="66" height="32" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="3,2"/><text x="193" y="36" text-anchor="middle" font-size="10.5" fill="#94A3B8">已減少</text>
+        <rect x="160" y="48" width="66" height="32" fill="#7DD3FC" stroke="#0284C7"/><text x="193" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">一半水</text>
+        <rect x="160" y="80" width="66" height="22" fill="#E2E8F0" stroke="#475569"/><text x="193" y="95" text-anchor="middle" font-size="10.5" font-weight="700">空水壺</text>
+        <text x="193" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10B981">550g</text>
+        <rect x="255" y="16" width="285" height="90" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+        <text x="397" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">空水壺不變，差額＝一半的水</text>
+        <text x="397" y="64" text-anchor="middle" font-size="12" fill="#1E293B">一半水 ＝ 950−550 ＝ 400g</text>
+        <text x="397" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">全水 800g ｜ 空水壺 150g</text>
+      </svg>`,
+      u4_s3: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <line x1="35" y1="68" x2="525" y2="68" stroke="#334155" stroke-width="2.5"/>
+        <line x1="55" y1="50" x2="55" y2="68" stroke="#4F46E5" stroke-width="3"/><text x="55" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">1000g</text>
+        <line x1="165" y1="50" x2="165" y2="68" stroke="#334155" stroke-width="2"/><text x="165" y="88" text-anchor="middle" font-size="11.5">1100g</text>
+        <line x1="275" y1="50" x2="275" y2="68" stroke="#334155" stroke-width="2"/><text x="275" y="88" text-anchor="middle" font-size="11.5">1200g</text>
+        <line x1="385" y1="50" x2="385" y2="68" stroke="#334155" stroke-width="2"/><text x="385" y="88" text-anchor="middle" font-size="11.5">1300g</text>
+        <line x1="495" y1="50" x2="495" y2="68" stroke="#334155" stroke-width="2"/><text x="495" y="88" text-anchor="middle" font-size="11.5">1400g</text>
+        <line x1="407" y1="58" x2="407" y2="68" stroke="#10B981" stroke-width="2"/>
+        <line x1="429" y1="54" x2="429" y2="68" stroke="#EF4444" stroke-width="2.5"/>
+        <polygon points="429,50 422,36 436,36" fill="#EF4444"/>
+        <rect x="378" y="12" width="102" height="22" rx="4" fill="#FEE2E2" stroke="#EF4444"/><text x="429" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B91C1C">指針：1340g</text>
+        <text x="280" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">每小格＝100÷5＝20g ⇒ 1000＋300＋40 ＝ 1340 公克</text>
+      </svg>`,
+
+      // 單元 5：小數
+      u5_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">湊整配對法：十分位相加 ＝ 10 優先綁成整數</text>
+        <rect x="20" y="40" width="66" height="34" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="53" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">3.6</text>
+        <rect x="104" y="40" width="66" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="137" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">2.7</text>
+        <rect x="188" y="40" width="66" height="34" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="221" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">1.4</text>
+        <rect x="272" y="40" width="66" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="305" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">4.3</text>
+        <rect x="356" y="40" width="66" height="34" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/><text x="389" y="62" text-anchor="middle" font-size="13" font-weight="700">2.5</text>
+        <path d="M53,38 Q137,16 221,38" fill="none" stroke="#4F46E5" stroke-width="2"/>
+        <path d="M137,76 Q221,100 305,76" fill="none" stroke="#F59E0B" stroke-width="2"/>
+        <rect x="444" y="36" width="94" height="42" rx="8" fill="#10B981"/><text x="491" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#FFF">＝ 14.5</text>
+        <text x="220" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">5 ＋ 7 ＋ 2.5 ＝ 14.5</text>
+      </svg>`,
+      u5_s2: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <line x1="35" y1="68" x2="525" y2="68" stroke="#334155" stroke-width="2"/>
+        <rect x="45" y="52" width="76" height="32" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="83" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">原數 □</text>
+        <circle cx="285" cy="68" r="7" fill="#10B981"/><text x="285" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">正確 9.1</text>
+        <circle cx="465" cy="68" r="7" fill="#EF4444"/><text x="465" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">錯算 11.5</text>
+        <path d="M460,56 Q375,16 292,56" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+        <text x="375" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">多加了 2.4 ⇒ 往回 － 2.4</text>
+        <text x="280" y="113" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">差額 5.2−2.8＝2.4 → 正確答案 11.5−2.4 ＝ 9.1</text>
+      </svg>`,
+      u5_s3: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <rect x="64" y="12" width="32" height="20" rx="4" fill="#FEF3C7" stroke="#F59E0B"/><text x="80" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">+1</text>
+        <text x="46" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="#4F46E5">＋</text>
+        <text x="80" y="58" text-anchor="middle" font-size="16" font-weight="700">4</text><text x="100" y="58" text-anchor="middle" font-size="16" font-weight="700">.</text>
+        <rect x="110" y="40" width="26" height="24" rx="4" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="123" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#4F46E5">5</text>
+        <rect x="67" y="68" width="26" height="24" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><text x="80" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">3</text>
+        <text x="100" y="85" text-anchor="middle" font-size="16" font-weight="700">.</text><text x="123" y="85" text-anchor="middle" font-size="16" font-weight="700">7</text>
+        <line x1="36" y1="96" x2="146" y2="96" stroke="#1E293B" stroke-width="2"/>
+        <text x="80" y="114" text-anchor="middle" font-size="16" font-weight="700">8</text><text x="100" y="114" text-anchor="middle" font-size="16" font-weight="700">.</text><text x="123" y="114" text-anchor="middle" font-size="16" font-weight="700">2</text>
+        <rect x="180" y="14" width="356" height="92" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="198" y="40" font-size="12" font-weight="800" fill="#4F46E5">① 先鎖定十分位：□＋7 尾數 2 ⇒ □＝5（進 1）</text>
+        <text x="198" y="68" font-size="12" font-weight="800" fill="#B45309">② 再算個位：4＋△＋1 ＝ 8 ⇒ △＝3</text>
+        <text x="198" y="94" font-size="11.5" font-weight="700" fill="#047857">驗算：4.5 ＋ 3.7 ＝ 8.2 ✓</text>
+      </svg>`,
+
+      // 單元 6：圓（特別確保簡潔乾淨、無多餘虛線與文字溢位）
+      u6_s1: `<svg viewBox="0 0 560 138" class="w-full max-w-lg mx-auto">
+        <rect x="24" y="14" width="162" height="98" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <circle cx="73" cy="63" r="49" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <circle cx="154" cy="63" r="32" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <line x1="73" y1="63" x2="154" y2="63" stroke="#10B981" stroke-width="3"/>
+        <circle cx="73" cy="63" r="3.5" fill="#4F46E5"/>
+        <circle cx="154" cy="63" r="3.5" fill="#B45309"/>
+        <text x="73" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">O₁</text>
+        <text x="154" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">O₂</text>
+        <text x="98" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">8</text>
+        <text x="138" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">5</text>
+        <text x="105" y="130" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4F46E5">盒子總長 ＝ 16＋10 ＝ 26 cm</text>
+        <rect x="210" y="18" width="330" height="90" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+        <text x="226" y="44" font-size="12.5" font-weight="800" fill="#047857">連心線 O₁O₂ 距離：</text>
+        <text x="226" y="68" font-size="12" font-weight="700" fill="#1E293B">大圓半徑 ＋ 小圓半徑 ＝ 8 ＋ 5 ＝ 13 cm</text>
+        <text x="226" y="92" font-size="12" font-weight="700" fill="#4F46E5">盒子長 ＝ 大直徑(16) ＋ 小直徑(10) ＝ 26 cm</text>
+      </svg>`,
+      u6_s2: `<svg viewBox="0 0 560 132" class="w-full max-w-lg mx-auto">
+        <text x="135" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">剪最大圓：短邊＝直徑</text>
+        <rect x="65" y="26" width="140" height="84" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+        <circle cx="107" cy="68" r="42" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="107" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">直徑 16</text>
+        <text x="135" y="126" text-anchor="middle" font-size="11" font-weight="700">長 24 × 寬 16 (半徑 8)</text>
+        <line x1="270" y1="20" x2="270" y2="122" stroke="#CBD5E1" stroke-dasharray="4,3"/>
+        <text x="415" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">剪小圓 (直徑8)：3×2 ＝ 6 個</text>
+        <rect x="345" y="26" width="140" height="84" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+        <circle cx="368" cy="47" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <circle cx="415" cy="47" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <circle cx="462" cy="47" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <circle cx="368" cy="89" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <circle cx="415" cy="89" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <circle cx="462" cy="89" r="21" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <text x="415" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">長 24÷8＝3、寬 16÷8＝2</text>
+      </svg>`,
+      u6_s3: `<svg viewBox="0 0 560 128" class="w-full max-w-lg mx-auto">
+        <circle cx="120" cy="64" r="50" fill="#F8FAFC" stroke="#4F46E5" stroke-width="2"/>
+        <polygon points="120,64 95,107 145,107" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <circle cx="120" cy="64" r="3.5" fill="#4F46E5"/>
+        <text x="120" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">O</text>
+        <text x="84" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">A</text>
+        <text x="156" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">B</text>
+        <rect x="210" y="18" width="330" height="92" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+        <text x="226" y="42" font-size="12" font-weight="800" fill="#4F46E5">等長半徑標記法：</text>
+        <text x="226" y="66" font-size="12" fill="#1E293B">OA、OB 皆為半徑 ＝ 7 cm，且 AB ＝ 7 cm</text>
+        <text x="226" y="92" font-size="12.5" font-weight="800" fill="#047857">⇒ 正三角形，周長 ＝ 7 × 3 ＝ 21 cm</text>
+      </svg>`,
+
+      // 單元 7：乘法與除法
+      u7_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="14" y="38" font-size="12" font-weight="700" fill="#4F46E5">正推</text>
+        <rect x="52" y="18" width="54" height="30" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="79" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">□</text>
+        <text x="142" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">÷5 →</text>
+        <rect x="178" y="18" width="54" height="30" rx="6" fill="#F8FAFC" stroke="#94A3B8"/><text x="205" y="38" text-anchor="middle" font-size="12" fill="#64748B">(　)</text>
+        <text x="268" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">+18 →</text>
+        <rect x="304" y="18" width="54" height="30" rx="6" fill="#F8FAFC" stroke="#94A3B8"/><text x="331" y="38" text-anchor="middle" font-size="12" fill="#64748B">(　)</text>
+        <text x="394" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">×3 →</text>
+        <rect x="430" y="18" width="60" height="30" rx="6" fill="#4F46E5"/><text x="460" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">90</text>
+        <text x="14" y="96" font-size="12" font-weight="700" fill="#B45309">倒推</text>
+        <rect x="52" y="76" width="54" height="30" rx="6" fill="#10B981"/><text x="79" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">60</text>
+        <text x="142" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">← ×5</text>
+        <rect x="178" y="76" width="54" height="30" rx="6" fill="#FEF3C7" stroke="#F59E0B"/><text x="205" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">12</text>
+        <text x="268" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">← -18</text>
+        <rect x="304" y="76" width="54" height="30" rx="6" fill="#FEF3C7" stroke="#F59E0B"/><text x="331" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">30</text>
+        <text x="394" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">← ÷3</text>
+        <rect x="430" y="76" width="60" height="30" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="460" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">90</text>
+      </svg>`,
+      u7_s2: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <text x="24" y="38" font-size="13" font-weight="700" fill="#4F46E5">弟弟</text>
+        <rect x="72" y="18" width="96" height="28" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="120" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">1 份 (18)</text>
+        <text x="24" y="84" font-size="13" font-weight="700" fill="#B45309">哥哥</text>
+        <rect x="72" y="64" width="96" height="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="120" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">1 份</text>
+        <rect x="168" y="64" width="96" height="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="216" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">1 份</text>
+        <rect x="264" y="64" width="96" height="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="312" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">1 份</text>
+        <path d="M374,18 L386,18 L386,92 L374,92" fill="none" stroke="#10B981" stroke-width="2"/>
+        <text x="400" y="50" font-size="12.5" font-weight="800" fill="#047857">共 1＋3 ＝ 4 份</text>
+        <text x="400" y="72" font-size="12.5" font-weight="800" fill="#4F46E5">72 ÷ 4 ＝ 18 張</text>
+      </svg>`,
+      u7_s3: `<svg viewBox="0 0 560 110" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="16" width="245" height="78" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="142" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">軌道一：將錯就錯推原數</text>
+        <text x="142" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">□ × 6 ＝ 216</text>
+        <text x="142" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">⇒ □ ＝ 216 ÷ 6 ＝ 36</text>
+        <text x="280" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="#4F46E5">→</text>
+        <rect x="295" y="16" width="245" height="78" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="417" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">軌道二：代回正確算式</text>
+        <text x="417" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">36 ÷ 6 ＝ 6</text>
+        <text x="417" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">正確答案 ＝ 6 ✓</text>
+      </svg>`,
+
+      // 單元 8：時間
+      u8_s1: `<svg viewBox="0 0 560 112" class="w-full max-w-lg mx-auto">
+        <rect x="30" y="30" width="200" height="28" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+        <rect x="230" y="30" width="300" height="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+        <text x="130" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">上午 10:45</text>
+        <text x="230" y="22" text-anchor="middle" font-size="11.5" font-weight="700">12:00</text>
+        <text x="410" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">下午 2:20 (+12時)</text>
+        <text x="130" y="76" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">10:45</text>
+        <text x="410" y="76" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">14:20</text>
+        <text x="280" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">14:20 − 10:45 ＝ 3時35分 → 扣休息 15分 ＝ 3時20分</text>
+      </svg>`,
+      u8_s2: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <rect x="40" y="34" width="200" height="32" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <rect x="240" y="34" width="280" height="32" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <line x1="240" y1="16" x2="240" y2="82" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="4,2"/>
+        <text x="240" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#EF4444">午夜切點 24:00 (00:00)</text>
+        <text x="140" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">今天：2時20分</text>
+        <text x="380" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">明天：6時15分</text>
+        <text x="40" y="84" text-anchor="middle" font-size="11" font-weight="700">21:40</text>
+        <text x="520" y="84" text-anchor="middle" font-size="11" font-weight="700">06:15</text>
+        <text x="280" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">總車程 ＝ 2時20分 ＋ 6時15分 ＝ 8 小時 35 分鐘</text>
+      </svg>`,
+      u8_s3: `<svg viewBox="0 0 560 110" class="w-full max-w-lg mx-auto">
+        <line x1="40" y1="50" x2="520" y2="50" stroke="#4F46E5" stroke-width="2.5"/>
+        <circle cx="40" cy="50" r="6" fill="#F59E0B"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">第1班</text><text x="40" y="70" text-anchor="middle" font-size="11">8:00</text>
+        <circle cx="100" cy="50" r="4.5" fill="#4F46E5"/><circle cx="160" cy="50" r="4.5" fill="#4F46E5"/><circle cx="220" cy="50" r="4.5" fill="#4F46E5"/>
+        <circle cx="280" cy="50" r="4.5" fill="#4F46E5"/><text x="280" y="70" text-anchor="middle" font-size="11">9:00</text>
+        <circle cx="340" cy="50" r="4.5" fill="#4F46E5"/><circle cx="400" cy="50" r="4.5" fill="#4F46E5"/><circle cx="460" cy="50" r="4.5" fill="#4F46E5"/>
+        <circle cx="520" cy="50" r="6" fill="#F59E0B"/><text x="520" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">第9班</text><text x="520" y="70" text-anchor="middle" font-size="11">10:00</text>
+        <text x="280" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">120 分 ÷ 15 分 ＝ 8 個間隔 ⇒ 8 ＋ 1 ＝ 9 班車</text>
+      </svg>`,
+
+      // 單元 9：統計表
+      u9_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="14" width="250" height="92" rx="6" fill="#FFF" stroke="#CBD5E1"/>
+        <line x1="20" y1="38" x2="270" y2="38" stroke="#CBD5E1"/><line x1="20" y1="62" x2="270" y2="62" stroke="#CBD5E1"/><line x1="20" y1="84" x2="270" y2="84" stroke="#CBD5E1"/>
+        <text x="50" y="30" text-anchor="middle" font-size="11" font-weight="700">性別</text><text x="115" y="30" text-anchor="middle" font-size="11" font-weight="700">籃球</text><text x="180" y="30" text-anchor="middle" font-size="11" font-weight="700">羽球</text><text x="240" y="30" text-anchor="middle" font-size="11" font-weight="700">合計</text>
+        <text x="50" y="54" text-anchor="middle" font-size="11">男</text><text x="115" y="54" text-anchor="middle" font-size="11">9</text><text x="180" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#4F46E5">A=6</text><text x="240" y="54" text-anchor="middle" font-size="11">15</text>
+        <text x="50" y="77" text-anchor="middle" font-size="11">女</text><text x="115" y="77" text-anchor="middle" font-size="11" font-weight="800" fill="#10B981">C=5</text><text x="180" y="77" text-anchor="middle" font-size="11" font-weight="800" fill="#F59E0B">B=7</text><text x="240" y="77" text-anchor="middle" font-size="11">12</text>
+        <text x="50" y="100" text-anchor="middle" font-size="11" font-weight="700">合計</text><text x="115" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#4F46E5">D=14</text><text x="180" y="100" text-anchor="middle" font-size="11">13</text><text x="240" y="100" text-anchor="middle" font-size="11" font-weight="700">27</text>
+        <rect x="290" y="14" width="250" height="92" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+        <text x="306" y="38" font-size="12" font-weight="800" fill="#4F46E5">骨牌式突破順序：</text>
+        <text x="306" y="60" font-size="11.5" font-weight="700" fill="#1E293B">① 男列只缺 A → 15−9＝6</text>
+        <text x="306" y="79" font-size="11.5" font-weight="700" fill="#1E293B">② 羽行只缺 B → 13−6＝7</text>
+        <text x="306" y="98" font-size="11.5" font-weight="700" fill="#047857">③ 女列 C＝5 → ④ 籃行 D＝14</text>
+      </svg>`,
+      u9_s2: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <rect x="24" y="14" width="512" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="280" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">雙向總計防呆：鎖定「同時出錯」的列與行交叉點</text>
+        <rect x="44" y="50" width="140" height="40" rx="8" fill="#FEE2E2" stroke="#EF4444"/><text x="114" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">女生列：少了 2 人</text>
+        <text x="206" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#4F46E5">∩</text>
+        <rect x="228" y="50" width="140" height="40" rx="8" fill="#FEE2E2" stroke="#EF4444"/><text x="298" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">繪畫行：少了 2 人</text>
+        <text x="390" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#10B981">⇒</text>
+        <rect x="410" y="50" width="110" height="40" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="465" y="75" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">6＋2 ＝ 8 人</text>
+      </svg>`,
+      u9_s3: `<svg viewBox="0 0 560 128" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="10" width="520" height="108" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+        <text x="36" y="30" font-size="12" font-weight="700" fill="#1E293B">全班 30 人</text>
+        <circle cx="195" cy="66" r="42" fill="#EEF2FF" fill-opacity="0.8" stroke="#4F46E5" stroke-width="2"/>
+        <circle cx="275" cy="66" r="42" fill="#FEF3C7" fill-opacity="0.8" stroke="#F59E0B" stroke-width="2"/>
+        <text x="172" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">只奶茶</text><text x="172" y="79" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">11</text>
+        <text x="235" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#EF4444">都愛</text><text x="235" y="79" text-anchor="middle" font-size="13" font-weight="800" fill="#EF4444">7</text>
+        <text x="298" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">只紅茶</text><text x="298" y="79" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">8</text>
+        <rect x="355" y="26" width="168" height="76" rx="8" fill="#FFF" stroke="#CBD5E1"/>
+        <text x="439" y="48" text-anchor="middle" font-size="11.5" font-weight="700">圈內：11+7+8 ＝ 26 人</text>
+        <text x="439" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#10B981">圈外都不愛 ＝ 4 人</text>
+        <text x="439" y="92" text-anchor="middle" font-size="10.5" fill="#64748B">(30 − 26 ＝ 4)</text>
+      </svg>`
+    };
+
+    // ==========================================
+    // 3. 康軒版小三下全 9 單元完整資料（54 題挑戰題）
+    // ==========================================
+    const UNITS_DATA = [
+      {
+        id: 1, title: '分數的加減', icon: '🍰', interactiveId: 'lab_u1',
+        core: '和 1 一樣大的分數、同分母分數加減（含 1 減真分數）',
+        extension: '假分數與帶分數直觀啟蒙、等值分數視覺切割、基準量「1」雙層切分',
+        techniquesSummary: '線段／方格切分法、湊 1 巧算法、倒推還原法',
+        goal: '看清「全部的」與「剩下的」基準量轉換，掌握線段切分、湊 1 配對巧算與剩餘數量倒推還原。',
+        concepts: [
+          { title: '1. 看清「全部的」vs.「剩下的」基準量轉換', body: '<p class="text-slate-700">遇到連續取走時，如果第二次說的是取走<strong>「剩下的」幾分之幾</strong>，整體已經縮水，不能直接把兩個分數相加，必須透過長條圖對剩餘空白格再切分。</p>' },
+          { title: '2. 超過 1 的假分數與帶分數互換', body: '<p class="text-slate-700">當分子大於或等於分母時（例如 ' + F(17, 6) + '），可用除法看裡面藏了幾個完整的「1」（17÷6＝2…5 → ' + F(5, 6, 2) + '）；計算「1 減真分數」時，把 1 換成與分母相同的分數即可。</p>' }
+        ],
+        skills: [
+          { name: '線段／方格切分法', mantra: '畫長條代表 1，第一刀依分母切，第二刀只切「剩下的空白格」！', problem: `一條長條蛋糕，哥哥先吃掉全部的 ${F(1,3)}，弟弟再吃掉「剩下的」${F(1,2)}，請問弟弟吃掉原本的幾分之幾？最後剩幾分之幾？`, svg: SVGS.u1_s1, trap: '誤將 1/3 與 1/2 直接相加，忽略第二次切分對象是剩下的部分。', solution: `切 3 等格，哥吃 1 格剩 2 格，弟吃剩下 2 格的一半＝1 格（即原本的 <strong>${F(1,3)}</strong>），最後剩 <strong>${F(1,3)}</strong>。` },
+          { name: '湊 1 巧算法', mantra: '掃描算式，分子相加等於分母的先綁成「1」！', problem: `巧算：${F(2,9)} ＋ ${F(5,9)} ＋ ${F(7,9)} ＋ ${F(4,9)} ＋ ${F(5,9)}`, svg: SVGS.u1_s2, trap: '從頭把五個分子硬加，數字越大越容易算錯。', solution: `(${F(2,9)}＋${F(7,9)}) ＋ (${F(5,9)}＋${F(4,9)}) ＋ ${F(5,9)} ＝ 1 ＋ 1 ＋ ${F(5,9)} ＝ <strong>${F(5,9,2)}</strong>（或 ${F(23,9)}）。` },
+          { name: '倒推還原法', mantra: '先算出「剩下數量」對應幾份，求 1 份再乘回總份數！', problem: `一盒巧克力吃掉全部的 ${F(3,8)} 後剩 20 顆，原本共有幾顆？`, svg: SVGS.u1_s3, trap: '誤算成 20 ÷ 3，忘記 20 顆對應的是「剩下的」份數。', solution: `剩下 1 − ${F(3,8)} ＝ ${F(5,8)}（5 份＝20 顆），1 份＝4 顆，原本 8 份＝4×8＝<strong>32 顆</strong>。` }
+        ],
+        challenges: [
+          { level: 1, title: '打包連減巧算', q: `巧妙算出答案：2 − ${F(3,7)} − ${F(4,7)} − ${F(5,7)} ＝？`, hint: '3/7 和 4/7 打包相加剛好等於 1！', ans: `2 − (${F(3,7)}＋${F(4,7)}) − ${F(5,7)} ＝ 2 − 1 − ${F(5,7)} ＝ <strong>${F(2,7)}</strong>。` },
+          { level: 1, title: '披薩假帶轉換', q: '每盒平分 6 片的披薩還剩 17 片，用假分數與帶分數各怎麼表示？', hint: '用 17 ÷ 6 ＝ 2 … 5 看看可拼回幾整盒。', ans: `假分數 <strong>${F(17,6)} 盒</strong>；帶分數 <strong>${F(5,6,2)} 盒</strong>。` },
+          { level: 2, title: '等值視覺切分', q: `兩張一樣大的蔥油餅，哥哥吃 ${F(2,3)} 張，弟弟吃 ${F(3,6)} 張，誰吃得多？多幾分之幾張？`, hint: '把哥哥平分 3 份的每一份再對切一半變成 6 份。', ans: `${F(2,3)} ＝ ${F(4,6)} ＞ ${F(3,6)}，<strong>哥哥</strong>多吃 ${F(4,6)} − ${F(3,6)} ＝ <strong>${F(1,6)} 張</strong>。` },
+          { level: 2, title: '緞帶倒推總長', q: `緞帶先用掉全部的 ${F(2,9)}，再用掉全部的 ${F(4,9)}，最後剩 21 公分，原長幾公分？`, hint: '先算出剩下幾分之幾對應 21 公分。', ans: `共用 ${F(6,9)}，剩 ${F(3,9)} ＝ 21 cm，1 份＝7 cm，原長 7×9 ＝ <strong>63 公分</strong>。` },
+          { level: 3, title: '草莓雙層切分', q: `18 顆草莓，妹妹先吃全部的 ${F(1,3)}，爸爸再吃「剩下的」${F(1,2)}，爸爸吃幾顆？最後剩原本的幾分之幾？`, hint: '把 18 顆分成 3 大份（每份 6 顆）。', ans: `妹吃 1 份(6 顆)剩 2 份(12 顆)；爸吃剩下一半＝<strong>6 顆</strong>；最後剩 6 顆佔原本的 <strong>${F(1,3)}</strong>。` },
+          { level: 3, title: '雙重倒推大魔王', q: `一袋彈珠阿傑先拿一半（${F(1,2)}），小宇接著拿「剩下的」${F(1,3)}，最後剩 12 顆，原本幾顆？`, hint: '由後往前倒推兩層：12 顆佔小宇拿之前的 2/3。', ans: `小宇拿前：12÷2×3＝18 顆；阿傑拿前：18×2＝<strong>36 顆</strong>。` }
+        ]
+      },
+      {
+        id: 2, title: '除法', icon: '➗', interactiveId: 'lab_u2',
+        core: '二、三位數除以一位數直式、商中間或末尾補 0',
+        extension: '帶餘除法定理、商的位數預判與極值問題、週期餘數模型',
+        techniquesSummary: '餘數邊界鎖定法、首位定商法、週期餘數模型',
+        goal: '徹底掌握「餘數必小於除數」邊界鐵律、首位預判商的位數，並能將重複排列問題轉化為除法餘數模型。',
+        concepts: [
+          { title: '1. 帶餘除法鐵律與邊界', body: '<p class="text-slate-700">永遠滿足<strong>被除數 ＝ 除數 × 商 ＋ 餘數</strong>，且<strong>餘數永遠小於除數</strong>（有餘數時最小為 1、最大為 除數 − 1）。</p>' },
+          { title: '2. 生活應用「進一法」vs.「去尾法」', body: '<p class="text-slate-700">搭車、裝箱若剩下的人或物不能丟掉，需用<strong>進一法（商＋1）</strong>；剪緞帶、買東西剩下的材料不夠做一個，需用<strong>去尾法（直接捨去餘數）</strong>。</p>' }
+        ],
+        skills: [
+          { name: '餘數邊界鎖定法', mantra: '餘數最大＝除數－1，最小（有餘數）＝1！', problem: '□ ÷ 7 ＝ 28 … △（餘數不為 0），□ 最大與最小各是多少？', svg: SVGS.u2_s1, trap: '忘記餘數必須小於 7，或不知道最小非零餘數是 1。', solution: '餘數最大 6 → 7×28＋6 ＝ <strong>202</strong>；最小 1 → 7×28＋1 ＝ <strong>197</strong>。' },
+          { name: '首位定商法', mantra: '只看百位（首位）夠不夠除：首位 ≥ 除數商三位數，首位 ＜ 除數商二位數！', problem: '□48 ÷ 6 商為二位數時 □ 最大填幾？商為三位數時 □ 最小填幾？', svg: SVGS.u2_s2, trap: '把 1 到 9 一個一個代入列直式硬算。', solution: '二位數需 □ ＜ 6 → 最大填 <strong>5</strong>；三位數需 □ ≥ 6 → 最小填 <strong>6</strong>。' },
+          { name: '週期餘數模型', mantra: '總數 ÷ 週期看餘數；餘數是 0（整除）就是一組的最後一個！', problem: '星星依「紅、藍、黃、綠、紫」重複排列，第 138 顆與第 135 顆各是什麼顏色？', svg: SVGS.u2_s3, trap: '遇到整除（餘數為 0）時誤以為是第 1 個。', solution: '138÷5＝27…3 → <strong>黃色</strong>；135÷5＝27…0 → 最後一個<strong>紫色</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '最大被除數', q: '□ ÷ 8 ＝ 15 … △，當餘數最大時，□ 是多少？', hint: '除數是 8，餘數最大是 7。', ans: '8 × 15 ＋ 7 ＝ <strong>127</strong>。' },
+          { level: 1, title: '商中間補 0', q: '要讓 7□5 ÷ 7 的商十位數是 0，□ 可填哪些數字？', hint: '百位 7 剛好分完，十位 □ 必須不夠 7 分。', ans: '□ ＜ 7，可填 <strong>0, 1, 2, 3, 4, 5, 6</strong>（共 7 種）。' },
+          { level: 2, title: '進一法 vs. 去尾法', q: '125 位學生搭每輛限坐 8 人的巴士最少租幾輛？125 cm 緞帶每 8 cm 剪一段最多做幾個蝴蝶結？', hint: '先算 125 ÷ 8 ＝ 15 … 5，再看餘數 5 該進位還是捨去。', ans: '搭車進一法 15＋1 ＝ <strong>16 輛</strong>；剪緞帶去尾法 <strong>15 個</strong>。' },
+          { level: 2, title: '星期推算', q: '3 月 1 日是星期三，3 月 25 日是星期幾？', hint: '經過天數＝25−1＝24 天，每 7 天一週期。', ans: '24 ÷ 7 ＝ 3 … 3，星期三往後推 3 天是<strong>星期六</strong>。' },
+          { level: 3, title: '帶餘求除數', q: '78 除以某數 □，商是 9，餘數是 6，求除數 □。', hint: '先把多出的餘數 6 扣掉再除以商。', ans: '(78 − 6) ÷ 9 ＝ 72 ÷ 9 ＝ <strong>8</strong>（驗算 6 ＜ 8 ✓）。' },
+          { level: 3, title: '被除數變動', q: '□ ÷ 6 ＝ 14 … △，把 □ 加上 10 再除以 6，新商變 16、新餘數變 1，求原本的 △。', hint: '先由新算式算出 □＋10 是多少。', ans: '□＋10 ＝ 6×16＋1＝97 → □＝87 → 87÷6＝14…3，故 △＝<strong>3</strong>。' }
+        ]
+      },
+      {
+        id: 3, title: '尋找規律', icon: '🧩', interactiveId: 'lab_u3',
+        core: '圖形規律、數字規律、數形規律基礎應用',
+        extension: '二階差數列、奇偶交錯雙重數列、費氏數列、火柴棒與點陣遞增模型',
+        techniquesSummary: '逐層標差法、奇偶分組打包法、「固定頭＋重複塊」拆解法',
+        goal: '學會數列規律三步掃描（標差、拆奇偶、找遞迴），並將幾何火柴棒圖形拆解為「固定頭＋重複塊」通則。',
+        concepts: [
+          { title: '1. 數列規律三步掃描', body: '<p class="text-slate-700">先寫出相鄰兩數的差（<strong>逐層標差</strong>）；若數字忽大忽小呈鋸齒狀，立刻拆成<strong>奇數項與偶數項</strong>兩條獨立數列觀察。</p>' },
+          { title: '2. 圖形遞增建模通則', body: '<p class="text-slate-700">相連圖形中間有共用邊，切忌直接用單一圖形邊數乘以個數！應框出最左邊的<strong>固定頭</strong>，加上每多 1 個圖形增加的<strong>重複塊</strong>。</p>' }
+        ],
+        skills: [
+          { name: '逐層標差法', mantra: '相鄰兩數畫弧線寫出差，揪出差值本身的規律！', problem: '觀察數列規律填空：2, 5, 10, 17, 26, (　), (　)', svg: SVGS.u3_s1, trap: '看到每次增加的數字不一樣就以為沒有規律。', solution: '標差為 ＋3, ＋5, ＋7, ＋9（連續奇數），接著 ＋11→<strong>37</strong>、＋13→<strong>50</strong>。' },
+          { name: '奇偶分組打包法', mantra: '數字忽大忽小呈鋸齒狀，立刻把奇數項與偶數項分兩組看！', problem: '找出數列規律並填空：3, 20, 6, 18, 9, 16, (　), (　)', svg: SVGS.u3_s2, trap: '試圖用單一加減法串連全部數字而兜不攏。', solution: '奇數項 3, 6, 9 (＋3) → <strong>12</strong>；偶數項 20, 18, 16 (−2) → <strong>14</strong>。' },
+          { name: '「固定頭＋重複塊」拆解法', mantra: '框出最左邊的固定頭，後面每多 1 個圖形就加 1 個重複塊！', problem: '火柴棒排成一排相連正方形（1 個 4 根、2 個 7 根、3 個 10 根），排 10 個需要幾根？', svg: SVGS.u3_s3, trap: '誤算成 4 × 10 ＝ 40 根，忘記中間有共用的邊。', solution: '固定頭 1 根 ＋ 10 個「ㄇ」字重複塊(各 3 根) ＝ 1 ＋ 3×10 ＝ <strong>31 根</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '二階差數列', q: '觀察規律填空：1, 2, 4, 7, 11, 16, (　), (　)', hint: '標出相鄰兩數的差：+1, +2, +3, +4, +5…', ans: '接下來 ＋6 → <strong>22</strong>，再 ＋7 → <strong>29</strong>。' },
+          { level: 1, title: '費氏數列啟蒙', q: '觀察規律填空：1, 1, 2, 3, 5, 8, 13, (　), (　)', hint: '觀察「前面兩個數字加起來」等於什麼？', ans: '8＋13 ＝ <strong>21</strong>；13＋21 ＝ <strong>34</strong>。' },
+          { level: 2, title: '雙重交錯數列', q: '找出規律填空：40, 2, 35, 4, 30, 8, 25, 16, (　), (　)', hint: '奇數項遞減、偶數項加倍。', ans: '奇數項 25−5 ＝ <strong>20</strong>；偶數項 16×2 ＝ <strong>32</strong>。' },
+          { level: 2, title: '相連正三角形', q: '火柴棒排相連正三角形（1 個 3 根、2 個 5 根、3 個 7 根），排 15 個要幾根？', hint: '固定頭 1 根，每多 1 個正三角形加 2 根。', ans: '1 ＋ 2 × 15 ＝ <strong>31 根</strong>。' },
+          { level: 3, title: '彩旗週期統計', q: '彩旗依「紅、黃、藍、綠」重複掛，第 38 面是什麼顏色？這 38 面共有幾面紅旗？', hint: '38 ÷ 4 ＝ 9 組 … 2 面。', ans: '餘 2 為<strong>黃色</strong>；9 組各 1 面紅旗，餘下 2 面(紅、黃)含 1 面紅旗，共 <strong>10 面紅旗</strong>。' },
+          { level: 3, title: '階梯點陣總和', q: '用棋子排階梯，第 1 層 1 顆、第 2 層 3 顆、第 3 層 5 顆…，排到第 8 層「總共」用幾顆？', hint: '1+3+5+7+9+11+13+15 可用頭尾配對 (1+15=16)！', ans: '共 4 組 16，16×4 ＝ <strong>64 顆</strong>（剛好是 8×8＝64）。' }
+        ]
+      },
+      {
+        id: 4, title: '公斤和公克', icon: '⚖️', interactiveId: 'lab_u4',
+        core: '1 公斤與 3 公斤秤面報讀、重量估測與換算、複名數加減',
+        extension: '毛重／淨重／皮重分離、天平等量代換、倒半再倒半與兩兩秤',
+        techniquesSummary: '天平同去法、倒半差額倍增法、刻度等分比例法',
+        goal: '建立「空容器重永遠不變」的守恆思維，熟練天平同去消去法、倒半倍增模型與非標準秤面刻度換算。',
+        concepts: [
+          { title: '1. 毛重、淨重與「空容器不變」', body: '<p class="text-slate-700"><strong>總重 ＝ 內容物重 ＋ 空容器重</strong>。不論倒出多少水或油，空容器重永遠不變，因此前後兩次總重的差額 100% 是減少的內容物重量。</p>' },
+          { title: '2. 讀秤面第一步必算單小格', body: '<p class="text-slate-700">遇到非標準秤面，先算<strong>「1 大格重量 ÷ 小格等分數 ＝ 每 1 小格重量」</strong>，再分段累加最不容易錯。</p>' }
+        ],
+        skills: [
+          { name: '天平同去法', mantra: '兩次秤重上下對齊，同時劃掉相同物品，重量差就是多出物品的重！', problem: '1 蘋果＋2 橘子＝520g，1 蘋果＋5 橘子＝880g，求各重幾公克？', svg: SVGS.u4_s1, trap: '兩種水果混在一起不知先算哪一種。', solution: '同去 1 蘋果 2 橘子，剩 3 橘子＝360g → 橘子 <strong>120g</strong>、蘋果 520−240 ＝ <strong>280g</strong>。' },
+          { name: '倒半差額倍增法', mantra: '兩次總重的差額 100% 是「一半的內容物」，乘以 2 就是全部內容物！', problem: '水壺裝滿水連瓶 950g，喝掉一半水後連瓶 550g，求原本水重與空瓶重？', svg: SVGS.u4_s2, trap: '誤把 950 ÷ 2 當水重，忘了扣掉空水壺重。', solution: '一半水＝950−550＝400g → 原水 <strong>800g</strong> → 空水壺 950−800 ＝ <strong>150g</strong>。' },
+          { name: '刻度等分比例法', mantra: '大格數值 ÷ 小格數 ＝ 每小格重，再「整公斤＋大格＋小格」分段加！', problem: '3 公斤秤每大格 100g 分 5 小格，指針在 1 公斤多 3 大格又 2 小格，重幾公克？', svg: SVGS.u4_s3, trap: '誤以為每一小格都是 10g 或 50g。', solution: '每小格 100÷5＝20g；1000＋300＋40 ＝ <strong>1340 公克</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '非標準秤面', q: '每大格 500g 分 10 小格，指針在 2 公斤多 4 小格，西瓜重幾公克？', hint: '每 1 小格 ＝ 500 ÷ 10 ＝ 50g。', ans: '2000 ＋ 4×50 ＝ <strong>2200 公克</strong>。' },
+          { level: 1, title: '禮盒扣空箱', q: '蘋果禮盒連箱 3 公斤 200 公克，空箱 450 公克，內有 5 顆等重蘋果，每顆多重？', hint: '先換成 3200g 並扣掉空箱。', ans: '(3200 − 450) ÷ 5 ＝ 2750 ÷ 5 ＝ <strong>550 公克</strong>。' },
+          { level: 2, title: '天平等量代換', q: '1 顆哈密瓜＝3 顆芒果；1 哈密瓜＋2 芒果＝2 公斤 500 公克，各重幾公克？', hint: '把哈密瓜換成 3 顆芒果，共有 5 顆芒果！', ans: '2500÷5 ＝ <strong>芒果 500g</strong>；500×3 ＝ <strong>哈密瓜 1500g</strong>。' },
+          { level: 2, title: '油桶倒半', q: '油桶連桶 4 公斤 600 公克，用掉一半油後連桶 2 公斤 500 公克，求原油重與空桶重。', hint: '4600 − 2500 ＝ 一半的油重。', ans: '一半油 2100g → 原油 <strong>4200g</strong> → 空桶 4600−4200 ＝ <strong>400 公克</strong>。' },
+          { level: 3, title: '一半再一半', q: '蜂蜜連瓶 1 公斤 100 公克，先倒出一半，再倒出「剩下的一半」，連瓶剩 500 公克，求空瓶重。', hint: '全部蜂蜜看成 4 份，共倒出 3 份剩 1 份。', ans: '倒出 3 份＝1100−500＝600g → 1 份＝200g → 空瓶＝500−200＝<strong>300 公克</strong>。' },
+          { level: 3, title: '三狗兩兩秤', q: '甲乙共 13kg、乙丙共 15kg、甲丙共 14kg，三隻小狗各重幾公斤？', hint: '把三次秤重全加起來，剛好是每隻都算了 2 次！', ans: '三隻總重＝(13＋15＋14)÷2＝21kg → <strong>甲 6kg、乙 7kg、丙 8kg</strong>。' }
+        ]
+      },
+      {
+        id: 5, title: '小數', icon: '🔢', interactiveId: 'lab_u5',
+        core: '認識一位小數與十分位、大小比較、一位小數直式加減',
+        extension: '分數小數雙向轉譯、錯看數字差額還原、區間計數與直式蟲食算',
+        techniquesSummary: '湊整配對法、錯看差額反推法、十分位進退位鎖定法',
+        goal: '將一位小數轉譯為「幾個 0.1」，靈活運用湊整配對、錯看差額修正與十分位進退位推理破解直式謎題。',
+        concepts: [
+          { title: '1. 把一位小數想成「幾個 0.1」', body: '<p class="text-slate-700">例如 2.4 ＝ 24 個 0.1，能與分數 ' + F(1, 10) + ' 雙向無縫切換，也能直接套用整數除法解決倍數問題。</p>' },
+          { title: '2. 錯看修正口訣', body: '<p class="text-slate-700">加法中<strong>多加了要減回、少加了要加回</strong>；減法中<strong>多減了要加回、少減了要再減</strong>。</p>' }
+        ],
+        skills: [
+          { name: '湊整配對法', mantra: '找十分位相加為 10 的數字先綁成整數！', problem: '巧算：3.6 ＋ 2.7 ＋ 1.4 ＋ 4.3 ＋ 2.5', svg: SVGS.u5_s1, trap: '由左到右逐一列直式，容易在連續進位時出錯。', solution: '(3.6＋1.4) ＋ (2.7＋4.3) ＋ 2.5 ＝ 5 ＋ 7 ＋ 2.5 ＝ <strong>14.5</strong>。' },
+          { name: '錯看差額反推法', mantra: '先算「多算／少算多少」，再反向修正錯誤答案！', problem: '算「某數＋2.8」誤看成 5.2 得 11.5，求正確答案？', svg: SVGS.u5_s2, trap: '沒先判斷多加還是少加，直接亂加減。', solution: '多加了 5.2 − 2.8 ＝ 2.4 → 正確答案 11.5 − 2.4 ＝ <strong>9.1</strong>。' },
+          { name: '十分位進退位鎖定法', mantra: '從最右邊十分位下手，先標出進位(+1)或借位(-1)再推個位！', problem: '直式 4.□ ＋ △.7 ＝ 8.2，求 □ 與 △。', svg: SVGS.u5_s3, trap: '忽略十分位進位導致個位數字算錯。', solution: '□＋7 尾數 2 必為 12 → <strong>□＝5</strong>（進 1）；個位 4＋△＋1＝8 → <strong>△＝3</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '打包連減巧算', q: '巧算：15.2 − 3.6 − 2.4 − 4.2 ＝？', hint: '15.2 與 4.2 尾數相同；3.6 與 2.4 湊成整數 6！', ans: '(15.2 − 4.2) − (3.6 ＋ 2.4) ＝ 11 − 6 ＝ <strong>5</strong>。' },
+          { level: 1, title: '數線區間計數', q: `介於 ${F(8,10)} 和 ${F(3,10,2)} 之間（不含兩端），每 0.1 標一點，共幾個刻度點？`, hint: '換成 0.8 (8個0.1) 到 2.3 (23個0.1)，從 0.9 數到 2.2。', ans: '22 − 9 ＋ 1 ＝ <strong>14 個</strong>（或 23 − 8 − 1 ＝ 14 個）。' },
+          { level: 2, title: '減法直式蟲食算', q: '直式 7.□ − △.8 ＝ 2.5，求 □ 與 △。', hint: '十分位不夠減，向個位 7 借 1 變 6。', ans: '10＋□−8＝5 → <strong>□＝3</strong>；個位 6−△＝2 → <strong>△＝4</strong>（7.3−4.8＝2.5）。' },
+          { level: 2, title: '看錯減數修正', q: '□ − 1.7 誤將減數看成 7.1，算出結果 3.8，求正確答案。', hint: '把 1.7 看成 7.1 是「多減了」5.4，要加回來！', ans: '3.8 ＋ (7.1 − 1.7) ＝ 3.8 ＋ 5.4 ＝ <strong>9.2</strong>。' },
+          { level: 3, title: '連續加減分組巧算', q: '10.0 − 9.5 ＋ 9.0 − 8.5 ＋ 8.0 − 7.5 ＋ 7.0 − 6.5 ＋ 6.0 − 5.5 ＋ 5.0', hint: '兩兩配對，每組相減都剛好等於 0.5！', ans: '共 5 組 0.5 加上最後 5.0 → 2.5 ＋ 5.0 ＝ <strong>7.5</strong>。' },
+          { level: 3, title: '小數點消失術', q: '一個一位小數漏寫小數點後，新數比原本大 21.6，求原本的小數。', hint: '漏寫小數點變 10 倍，相差 9 份＝21.6（216 個 0.1）。', ans: '216 ÷ 9 ＝ 24 個 0.1 ＝ <strong>2.4</strong>。' }
+        ]
+      },
+      {
+        id: 6, title: '圓', icon: '⭕', interactiveId: 'lab_u6',
+        core: '認識圓心、半徑、直徑、圓周、使用圓規',
+        extension: 'd=2r 綜合應用、多圓相切連心線與外框、圓內隱藏等腰／正三角形',
+        techniquesSummary: '連心線建模法、盒裝剪圓口訣、等長半徑標記法',
+        goal: '把彎曲的圓透過「連心線」與「等長半徑標記」化曲為直，秒解多圓緊靠、重疊寬度與盒裝剪圓問題。',
+        concepts: [
+          { title: '1. 同一圓內所有半徑等長', body: '<p class="text-slate-700"><strong>直徑 ＝ 半徑 × 2</strong>（d＝2r）。只要看到從圓心連到圓周的兩條線段，立刻做上等長記號，隱藏的等腰三角形就會現形。</p>' },
+          { title: '2. 連心線化曲為直', body: '<p class="text-slate-700">兩圓緊靠外切時，圓心距 ＝ r₁ ＋ r₂；兩圓部分重疊時，總寬度 ＝ 左半徑 ＋ 兩圓心距 ＋ 右半徑。</p>' }
+        ],
+        skills: [
+          { name: '連心線建模法', mantra: '兩圓緊靠，圓心距＝r₁＋r₂；總寬度＝d₁＋d₂！', problem: '大圓半徑 8 cm、小圓半徑 5 cm 緊靠，求兩圓心距離？裝進長方形盒子，盒子長度最少幾公分？', svg: SVGS.u6_s1, trap: '搞混半徑與直徑，算盒子長度時漏乘以 2。', solution: '圓心距 8＋5 ＝ <strong>13 cm</strong>；盒子長 (8×2)＋(5×2) ＝ <strong>26 cm</strong>。' },
+          { name: '盒裝剪圓口訣', mantra: '剪最大圓看「短邊當直徑」；剪多個小圓「長寬各除以直徑，商相乘」！', problem: '長 24 cm、寬 16 cm 色紙，剪最大圓直徑與半徑？若剪半徑 4 cm 小圓最多幾個？', svg: SVGS.u6_s2, trap: '誤用長邊當直徑，或用總面積除以圓面積。', solution: '最大圓直徑 <strong>16 cm</strong>、半徑 <strong>8 cm</strong>；小圓直徑 8 cm，(24÷8)×(16÷8) ＝ <strong>6 個</strong>。' },
+          { name: '等長半徑標記法', mantra: '看到從圓心連到圓周的線段，立刻全標上 r，隱藏三角形秒現形！', problem: '半徑 7 cm 圓內圓心 O，A、B 在圓周上且 AB＝7 cm，△OAB 是什麼三角形？周長幾公分？', svg: SVGS.u6_s3, trap: '以為只給兩個數字條件不夠，算不出三邊。', solution: 'OA＝OB＝半徑 7 cm，三邊等長為<strong>正三角形</strong>，周長 7×3 ＝ <strong>21 cm</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '排排站圓球', q: '3 個等大圓緊密排一列總長 36 cm，求每個圓的「半徑」。', hint: '3 個直徑＝36 cm，別忘記最後要除以 2 求半徑！', ans: '直徑 36÷3＝12 cm，半徑 12÷2 ＝ <strong>6 公分</strong>。' },
+          { level: 1, title: '長方形剪最大圓', q: '長 30 cm、寬 18 cm 卡紙剪最大圓，半徑是多少公分？', hint: '短邊 18 cm 就是最大圓直徑。', ans: '18 ÷ 2 ＝ <strong>9 公分</strong>。' },
+          { level: 2, title: '大小圓裝盒', q: '盒內緊靠裝一大一小圓，大圓半徑 10 cm、小圓半徑 6 cm，求盒子的長和寬。', hint: '長＝兩圓直徑和，寬由大圓直徑決定。', ans: '長 20＋12 ＝ <strong>32 cm</strong>，寬 10×2 ＝ <strong>20 cm</strong>。' },
+          { level: 2, title: '圓內等腰', q: '半徑 9 cm 圓心 O，圓周上 A、B 相距 12 cm，求 △OAB 周長與種類。', hint: 'OA 和 OB 都是半徑 9 cm。', ans: '9＋9＋12 ＝ <strong>30 cm</strong>，兩邊等長為<strong>等腰三角形</strong>。' },
+          { level: 3, title: '三圓互切三角形', q: '半徑 4、6、9 cm 的三個圓兩兩外切，三圓心連線圍成的三角形周長是多少？', hint: '每條邊都是兩圓半徑相加，每個半徑各用 2 次！', ans: '(4＋6)＋(6＋9)＋(4＋9) ＝ <strong>38 cm</strong>（或 (4＋6＋9)×2＝38 cm）。' },
+          { level: 3, title: '重疊雙圓', q: '兩半徑皆 8 cm 的圓部分重疊，兩圓心距 10 cm，求最左到最右總寬度。', hint: '總寬度＝左半徑＋兩圓心距＋右半徑。', ans: '8 ＋ 10 ＋ 8 ＝ <strong>26 公分</strong>。' }
+        ]
+      },
+      {
+        id: 7, title: '乘法與除法', icon: '🚂', interactiveId: 'lab_u7',
+        core: '乘除互逆關係、被乘數／乘數未知、被除數／除數未知',
+        extension: '符號代數與移項啟蒙、和倍與差倍模型、將錯就錯雙軌還原',
+        techniquesSummary: '火車逆運算圖、倍數線段圖（1 份基準法）、將錯就錯雙軌法',
+        goal: '建立符號代數與逆運算思維，熟練火車倒推圖、1 份基準線段圖解決和倍／差倍問題，以及將錯就錯雙軌還原。',
+        concepts: [
+          { title: '1. 除數未知陷阱', body: '<p class="text-slate-700">遇到「156 ÷ □ ＝ 6」時，求<strong>除數</strong>要用除法（被除數 ÷ 商），切忌誤用乘法！</p>' },
+          { title: '2. 1 份基準倍數模型', body: '<p class="text-slate-700">看到「甲是乙的幾倍」加上總和或差額，永遠先把<strong>較小的量設為 1 份</strong>，和倍相加、差倍相減，先求 1 份就全解。</p>' }
+        ],
+        skills: [
+          { name: '火車逆運算圖', mantra: '由左往右畫正推火車，由右往左畫倒推火車，符號全部變相反！', problem: '□ 先除以 5，再加 18，最後乘以 3 變 90，求 □。', svg: SVGS.u7_s1, trap: '步驟一多就搞混加減乘除的還原順序。', solution: '90÷3＝30 → 30−18＝12 → 12×5 ＝ <strong>60</strong>。' },
+          { name: '倍數線段圖（1 份基準法）', mantra: '較小量設為 1 份，和倍相加求總份數、差倍相減求差份數，先求 1 份！', problem: '兄弟共有 72 張卡片，哥哥是弟弟的 3 倍，兩人各有幾張？', svg: SVGS.u7_s2, trap: '直接算 72 ÷ 3 ＝ 24，漏算弟弟自己的 1 份。', solution: '共 1＋3＝4 份 → 弟 72÷4 ＝ <strong>18 張</strong>、哥 18×3 ＝ <strong>54 張</strong>。' },
+          { name: '將錯就錯雙軌法', mantra: '軌道一由錯算式推回原數 □，軌道二代回正確算式！', problem: '算 □ ÷ 6 誤把除號看成乘號得 216，求正確答案？', svg: SVGS.u7_s3, trap: '直接拿 216 除以 6 得到 36 就停住，忘了再除一次。', solution: '軌道一 □×6＝216 → □＝36；軌道二 36÷6 ＝ <strong>6</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '分裝問題', q: '156 顆糖果平分給 □ 位小朋友，每人 6 顆剛好分完，有幾位小朋友？', hint: '156 ÷ □ ＝ 6，求除數要用被除數除以商。', ans: '156 ÷ 6 ＝ <strong>26 位</strong>。' },
+          { level: 1, title: '餅乾倒推', q: '一盒餅乾 □ 片平分 4 小包，吃掉其中 1 包裡的 5 片後這包剩 13 片，原來共有幾片？', hint: '正推 □ ÷ 4 − 5 ＝ 13，由後往前倒推。', ans: '(13 ＋ 5) × 4 ＝ 18 × 4 ＝ <strong>72 片</strong>。' },
+          { level: 2, title: '差倍模型', q: '紅繩是藍繩的 4 倍，且紅繩比藍繩長 45 cm，各長幾公分？', hint: '紅 4 份、藍 1 份，相差 4−1＝3 份對應 45 cm。', ans: '藍 45÷3 ＝ <strong>15 cm</strong>；紅 15×4 ＝ <strong>60 cm</strong>。' },
+          { level: 2, title: '符號看反', q: '算 □ × 8 時把乘號看成除號，商是 12，求正確答案。', hint: '先從 □ ÷ 8 ＝ 12 找回 □。', ans: '□ ＝ 12×8＝96；正確答案 96×8 ＝ <strong>768</strong>。' },
+          { level: 3, title: '非整倍調整', q: '故事書和漫畫書共 85 本，故事書比漫畫書的 3 倍多 5 本，各有幾本？', hint: '先把多出的 5 本暫時拿走，80 本剛好是 4 份！', ans: '漫畫 (85−5)÷4 ＝ <strong>20 本</strong>；故事 20×3＋5 ＝ <strong>65 本</strong>。' },
+          { level: 3, title: '總和不變', q: '甲盒 42 顆、乙盒 18 顆彈珠，從甲拿幾顆給乙後，甲剛好是乙的 2 倍？', hint: '怎麼拿總數永遠都是 42＋18＝60 顆！', ans: '後來共 3 份，乙＝60÷3＝20 顆，需從甲拿 20−18 ＝ <strong>2 顆</strong>。' }
+        ]
+      },
+      {
+        id: 8, title: '時間', icon: '⏰', interactiveId: 'lab_u8',
+        core: '1 日 24 小時制、時分秒換算、時分加減計算',
+        extension: '跨日／跨午夜時間軸、手錶快慢相對差、班次間隔（植樹問題時間版）',
+        techniquesSummary: '24 時制統一法、午夜切線分段法、班次間隔公式',
+        goal: '將時間數線化，熟練 24 時制統一換算、午夜切線分段計時，以及植樹問題概念的發車排程公式。',
+        concepts: [
+          { title: '1. 跨中午先轉 24 時制', body: '<p class="text-slate-700">下午／晚上時刻一律<strong>加 12 小時</strong>統一轉成 24 時制，再列直式相減（分不夠減向時借 1 化作 60 分）。</p>' },
+          { title: '2. 頭尾都算的班次公式', body: '<p class="text-slate-700"><strong>班次數 ＝ 間隔數 ＋ 1</strong>；若求第 N 班車時刻，則是從第 1 班加上 <strong>(N − 1) 個間隔</strong>。</p>' }
+        ],
+        skills: [
+          { name: '24 時制統一法', mantra: '下午／晚上先加 12 轉 24 時制，再列直式相減（借 1 時＝60 分）！', problem: '音樂劇上午 10:45 到下午 2:20，中場休息 15 分，實際演出多久？', svg: SVGS.u8_s1, trap: '上午與下午直接相減，或手數小時數漏算。', solution: '14:20 − 10:45 ＝ 3 時 35 分，扣休息 15 分 ＝ <strong>3 小時 20 分鐘</strong>。' },
+          { name: '午夜切線分段法', mantra: '跨日題在 24:00 (00:00) 切一刀，拆成「今天剩多久＋明天過多久」相加！', problem: '夜車晚上 9:40 出發，隔天早上 6:15 抵達，共經多久？', svg: SVGS.u8_s2, trap: '跨日直接倒減容易借位出錯。', solution: '今 24:00 − 21:40 ＝ 2 時 20 分，加明 6 時 15 分 ＝ <strong>8 小時 35 分鐘</strong>。' },
+          { name: '班次間隔公式', mantra: '班次數＝總時間÷間隔＋1；求第 N 班用 (N-1) 個間隔！', problem: '接駁車上午 8:00 到 10:00 每隔 15 分發 1 班，共發幾班？', svg: SVGS.u8_s3, trap: '算出 120 ÷ 15 ＝ 8 後忘記加回第 1 班。', solution: '120 ÷ 15 ＋ 1 ＝ <strong>9 班車</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '跨午夜倒推出航', q: '漁船今天凌晨 3:25 靠岸，航行 7 小時 50 分鐘，昨天幾時幾分出海？', hint: '先從 03:25 退回午夜，剩下的再從昨天 24:00 往前扣。', ans: '剩 7:50−3:25＝4:25；24:00−4:25＝19:35（<strong>昨天晚上 7 時 35 分</strong>）。' },
+          { level: 1, title: '秒數進位與等分', q: '游泳 4 趟共花 5 分 28 秒（每趟一樣快），1 趟需幾分幾秒？', hint: '全部換成秒再除以 4。', ans: '328 秒 ÷ 4 ＝ 82 秒 ＝ <strong>1 分 22 秒</strong>。' },
+          { level: 2, title: '求第 N 班車時刻', q: '上午 9:10 第 1 班，每隔 20 分發 1 班，第 7 班何時發車？', hint: '第 1 班到第 7 班共有 7−1＝6 個間隔。', ans: '20×6＝120 分＝2 小時，9:10＋2 時 ＝ <strong>上午 11 時 10 分</strong>。' },
+          { level: 2, title: '手錶慢了與遲到', q: '約 2:30 見面，小宇手錶慢 8 分、到達時錶顯示 2:15；阿傑遲到 12 分，小宇比阿傑早到幾分？', hint: '全部換成標準時間：小宇實際 2:23、阿傑實際 2:42。', ans: '14:42 − 14:23 ＝ <strong>19 分鐘</strong>。' },
+          { level: 3, title: '跨日吃藥排程', q: '今天上午 8:00 吃第 1 次藥，每隔 5 小時吃 1 次，第 5 次在什麼時候？', hint: '共 4 個間隔＝20 小時，用午夜 24:00 切分段！', ans: '今 8:00 到 24:00 為 16 小時，剩 4 小時入隔日 → <strong>明天凌晨 4 時 00 分</strong>。' },
+          { level: 3, title: '越走越慢的掛鐘', q: '標準每過 1 小時慢 4 分，上午 7:00 校準，下午 5:00 時掛鐘顯示何時刻？', hint: '07:00 到 17:00 經過 10 小時，共慢 40 分鐘。', ans: '17:00 − 40 分 ＝ <strong>下午 4 時 20 分</strong>。' }
+        ]
+      },
+      {
+        id: 9, title: '統計表', icon: '📊', interactiveId: 'lab_u9',
+        core: '報讀一維與二維表格、分類整理與製作統計表',
+        extension: '二維缺格邏輯推理、雙向總計除錯、兩類重疊文氏圖（容斥原理啟蒙）',
+        techniquesSummary: '行列十字突破法、雙向總計防呆法、雙圈文氏圖',
+        goal: '將二維表格視為行列聯立系統進行缺格推理與除錯，並透過雙圈文氏圖清晰拆解重疊集合問題。',
+        concepts: [
+          { title: '1. 二維表格守恆律', body: '<p class="text-slate-700">所有<strong>橫列合計加總 ＝ 所有直行合計加總 ＝ 全體總計</strong>。這是檢核與尋找唯一錯格的最強武器。</p>' },
+          { title: '2. 雙圈文氏圖「由內而外」', body: '<p class="text-slate-700">畫出兩個交疊圓圈，<strong>永遠先填正中間的交集（兩種都愛）</strong>，再往左右扣出各自獨有區，最後用總人數扣掉圈內就是圈外都不愛。</p>' }
+        ],
+        skills: [
+          { name: '行列十字突破法', mantra: '專找「只缺 1 格」的行或列下刀，像骨牌一樣連鎖解開！', problem: '三甲男女球類表（男籃9、男羽A、男合15；女籃C、女羽B、女合12；籃合D、羽合13、總計27），求 A, B, C, D。', svg: SVGS.u9_s1, trap: '從同時缺兩格的列開始算而卡住。', solution: 'A＝15−9＝<strong>6</strong> → B＝13−6＝<strong>7</strong> → C＝12−7＝<strong>5</strong> → D＝9＋5＝<strong>14</strong>。' },
+          { name: '雙向總計防呆法', mantra: '哪一列與哪一行同時多(或少)了相同人數，交叉點就是錯格！', problem: '社團表外圍合計正確（男19、女20、機14、繪12、桌13、總39），內容男(9,4,6)、女(5,6,7)，找唯一錯格並更正。', svg: SVGS.u9_s2, trap: '找不到錯在哪一格而全部重算。', solution: '女生列少 2 人、繪畫行少 2 人 → 交叉點<strong>「女生・繪畫社」</strong>應為 6＋2 ＝ <strong>8 人</strong>。' },
+          { name: '雙圈文氏圖', mantra: '先填中間交集，再扣出左右獨有區，最後總人數一減就是圈外都不愛！', problem: '30 人愛奶茶 18、愛紅茶 15、兩種都愛 7，求只愛奶茶與都不愛各幾人？', svg: SVGS.u9_s3, trap: '把 18＋15 直接相加超過全班 30 人。', solution: '只愛奶 18−7 ＝ <strong>11 人</strong>；至少愛一種 11＋7＋8＝26 人；都不愛 30−26 ＝ <strong>4 人</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '早餐店銷量缺格', q: '週六三明治24、飯糰甲、合42；週日三明治乙、飯糰25、合56；合計三明治55、飯糰丙、總98，求甲乙丙。', hint: '週六與週日兩列都只缺 1 格！', ans: '<strong>甲＝18、乙＝31、丙＝43</strong>。' },
+          { level: 1, title: '閱讀護照除錯', q: '外圍合計正確（三甲28、三乙30；繪本22、科普23、漫畫13；總58），內容三甲(12,12,7)、三乙(10,14,6)，哪格抄錯？正確是幾本？', hint: '算出各列各行的實際加總，找哪一列與哪一行同時多了 3 本。', ans: '三甲列多 3、科普行多 3 → <strong>三甲科普</strong>應為 12−3 ＝ <strong>9 本</strong>。' },
+          { level: 2, title: '求兩項都會人數', q: '28 位學生，會溜直排輪 16 人、會游泳 19 人，每人至少會一項，兩項都會的有幾人？', hint: '16＋19 超過 28 人的部分就是重複算兩次的交集！', ans: '16 ＋ 19 − 28 ＝ <strong>7 人</strong>。' },
+          { level: 2, title: '骨牌式十字推理', q: '男(科11, 烘A, 合7, 總24)、女(科C, 烘B, 合10, 總32)、合計(科19, 烘20, 合17, 總D)，求 A, B, C, D。', hint: '先從只缺 A 的男生列破口！', ans: '<strong>A＝6、B＝14、C＝8、D＝56</strong>。' },
+          { level: 3, title: '含都不喜歡的文氏圖', q: '36 人中想吃雞排 22 人、章魚燒 17 人、兩種都不想吃 5 人，求兩種都想吃與只喜歡章魚燒各幾人？', hint: '先扣掉圈外 5 人，至少想吃一種的有 31 人。', ans: '都想吃 22＋17−31 ＝ <strong>8 人</strong>；只喜歡章魚燒 17−8 ＝ <strong>9 人</strong>。' },
+          { level: 3, title: '跨表素養整合', q: '表一各班總借書(三甲45、三乙38、三丙42、合計125)；表二繪本(三甲19、三乙15、三丙?、合計58)、故事書(三甲?、三乙23、三丙18、合計?)。求三甲故事書、三丙繪本、故事書比繪本多幾本？', hint: '用表一各班總數扣掉表二已知的那類書！', ans: '三甲故事 45−19 ＝ <strong>26 本</strong>；三丙繪本 42−18 ＝ <strong>24 本</strong>；故事合計 125−58＝67 本，比繪本多 67−58 ＝ <strong>9 本</strong>。' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 4. 狀態管理與安全 localStorage
+    // ==========================================
+    const STORAGE_KEY = 'g3b_gifted_math_progress_v1';
+    const TOTAL_QUESTIONS = 54;
+    const state = {
+      view: 'dashboard',
+      tab: 'concepts',
+      completed: {},
+      u7Mode: 'sum'
+    };
+
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) state.completed = JSON.parse(saved) || {};
+    } catch (e) {}
+
+    function saveProgress() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed)); } catch (e) {}
+    }
+    function getUnitDoneCount(unitId) {
+      let c = 0;
+      for (let i = 0; i < 6; i++) if (state.completed['u' + unitId + '_q' + i]) c++;
+      return c;
+    }
+    function getTotalDoneCount() {
+      return Object.values(state.completed).filter(Boolean).length;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.classList.add('hidden'); }, 2000);
+    }
+
+    // ==========================================
+    // 5. 渲染側邊欄與儀表板
+    // ==========================================
+    function renderSidebar() {
+      const total = getTotalDoneCount();
+      const pct = Math.round((total / TOTAL_QUESTIONS) * 100);
+      document.getElementById('sidebarProgressText').textContent = total + ' / ' + TOTAL_QUESTIONS + ' 題 (' + pct + '%)';
+      document.getElementById('sidebarProgressBar').style.width = pct + '%';
+      document.getElementById('mobileProgressBadge').textContent = total + '/' + TOTAL_QUESTIONS;
+
+      let html = `
+        <button onclick="switchView('dashboard')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition ${
+          state.view === 'dashboard' ? 'bg-indigoMain text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
+        }">
+          <span>🗺️ 全冊總覽儀表板</span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${state.view === 'dashboard' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${pct}%</span>
+        </button>
+        <div class="pt-2 pb-1 px-2 text-xs font-bold text-slate-400 uppercase tracking-wider">單元探險地圖</div>`;
+
+      UNITS_DATA.forEach(function (u) {
+        const done = getUnitDoneCount(u.id);
+        const active = state.view === u.id;
+        const badgeClass = done === 6
+          ? (active ? 'bg-emerald-400 text-slate-900' : 'bg-emerald-100 text-emerald-700')
+          : (active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500');
+        html += `
+          <button onclick="switchView(${u.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left ${
+            active ? 'bg-indigoMain text-white shadow-sm' : 'text-slate-700 hover:bg-indigo-50/60'
+          }">
+            <span class="truncate pr-2">${u.icon} 單元 ${u.id}：${u.title}</span>
+            <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${badgeClass}">${done}/6</span>
+          </button>`;
+      });
+      document.getElementById('navList').innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const total = getTotalDoneCount();
+      const pct = Math.round((total / TOTAL_QUESTIONS) * 100);
+      const cardsHtml = UNITS_DATA.map(function (u) {
+        const done = getUnitDoneCount(u.id);
+        return `
+          <div onclick="switchView(${u.id})" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-indigoMain hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigoMain">第 ${u.id} 單元</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">🧪 含專屬互動實驗室</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${done === 6 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                  ${done === 6 ? '🏆 已全破' : '進度 ' + done + '/6'}
+                </span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-800 group-hover:text-indigoMain transition mb-2">${u.icon} ${u.title}</h3>
+              <p class="text-xs text-slate-500 mb-1"><strong class="text-slate-700">課內核心：</strong>${u.core}</p>
+              <p class="text-xs text-slate-500 mb-1"><strong class="text-indigoMain">資優延伸：</strong>${u.extension}</p>
+              <p class="text-xs text-slate-500"><strong class="text-amber-600">解題神技：</strong>${u.techniquesSummary}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigoMain">
+              <span>進入單元學習</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="text-xs font-bold tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">三下資優數學探險總部</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">全冊學習進度儀表板</h2>
+              </div>
+              <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition">🗑️ 重設進度</button>
+            </div>
+            <div class="bg-paper rounded-2xl p-4 border border-slate-200/70">
+              <div class="flex justify-between items-end mb-2">
+                <span class="text-sm font-bold text-slate-700">已掌握挑戰題數</span>
+                <span class="text-xl font-extrabold text-emeraldOk">${total} <span class="text-sm text-slate-400 font-semibold">/ ${TOTAL_QUESTIONS} 題 (${pct}%)</span></span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigoMain to-emeraldOk transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cardsHtml}</div>
+        </div>`;
+    }
+
+    // ==========================================
+    // 6. 渲染單一單元頁面（三大分頁）
+    // ==========================================
+    function renderUnit(unitId) {
+      const u = UNITS_DATA.find(function (item) { return item.id === unitId; });
+      if (!u) return;
+      const done = getUnitDoneCount(u.id);
+      const tabs = [
+        { id: 'concepts', label: '🚀 觀念升級站＋實驗室' },
+        { id: 'skills', label: '⚡ 三大解題神技與母題' },
+        { id: 'challenges', label: '🏆 分級思維挑戰題 (' + done + '/6)' }
+      ];
+
+      let tabBody = '';
+      if (state.tab === 'concepts') {
+        tabBody = `
+          <div class="space-y-4 fade-in">
+            ${u.concepts.map(function (c) {
+              return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80">
+                <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-2.5">${c.title}</h3>
+                ${c.body}
+              </div>`;
+            }).join('')}
+            ${renderInteractiveLabHTML(u.interactiveId)}
+          </div>`;
+      } else if (state.tab === 'skills') {
+        tabBody = `
+          <div class="space-y-5 fade-in">
+            ${u.skills.map(function (s, idx) {
+              return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">神技 ${idx + 1}</span>
+                  <h3 class="text-lg font-extrabold text-slate-800">${s.name}</h3>
+                </div>
+                <div class="bg-indigo-50/70 border-l-4 border-indigoMain px-4 py-2.5 rounded-r-xl text-sm font-bold text-indigo-950 mb-4">💡 核心口訣：${s.mantra}</div>
+                <div class="mb-4">
+                  <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">經典母題</span>
+                  <p class="text-slate-800 font-medium mt-1 leading-relaxed">${s.problem}</p>
+                </div>
+                <div class="bg-paper rounded-xl p-3 border border-slate-200/70 mb-4 overflow-x-auto">${s.svg}</div>
+                <div class="flex flex-wrap gap-2.5">
+                  <button onclick="toggleBox('trap_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">😅 一般直覺卡關處</button>
+                  <button onclick="toggleBox('sol_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">✨ 資優巧解步驟</button>
+                </div>
+                <div id="trap_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-amber-950 fade-in"><strong>😅 卡關原因：</strong>${s.trap}</div>
+                <div id="sol_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-emerald-950 leading-relaxed fade-in"><strong>✨ 資優巧解：</strong><br>${s.solution}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        const levelMeta = {
+          1: { name: '第一關：基礎進階', color: 'bg-sky-100 text-sky-800' },
+          2: { name: '第二關：模型實戰', color: 'bg-indigo-100 text-indigo-800' },
+          3: { name: '第三關：競賽級挑戰', color: 'bg-amber-100 text-amber-800' }
+        };
+        tabBody = `
+          <div class="space-y-4 fade-in">
+            ${u.challenges.map(function (ch, idx) {
+              const key = 'u' + u.id + '_q' + idx;
+              const isDone = !!state.completed[key];
+              const lm = levelMeta[ch.level];
+              return `<div class="bg-white rounded-2xl p-5 border-2 transition ${isDone ? 'border-emeraldOk/60 bg-emerald-50/10' : 'border-slate-200/80'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${lm.color}">${lm.name}</span>
+                    <span class="text-sm font-extrabold text-slate-800">第 ${idx + 1} 題：${ch.title}</span>
+                  </div>
+                  <button onclick="toggleComplete('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    isDone ? 'bg-emeraldOk text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                  }">${isDone ? '✅ 已學會' : '⬜ 標記已學會'}</button>
+                </div>
+                <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-4">${ch.q}</p>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="toggleBox('hint_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">💡 顯示提示</button>
+                  <button onclick="toggleBox('ans_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigoMain border border-indigo-200 hover:bg-indigo-100 transition">📖 查看詳解</button>
+                </div>
+                <div id="hint_${key}" class="hidden mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 fade-in"><strong>💡 思路提示：</strong>${ch.hint}</div>
+                <div id="ans_${key}" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed fade-in"><strong>📖 解答與詳解：</strong><br>${ch.ans}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="fade-in space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigoMain">第 ${u.id} 單元</span>
+              <button onclick="switchView('dashboard')" class="text-xs font-bold text-slate-500 hover:text-indigoMain">← 返回總覽儀表板</button>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${u.icon} ${u.title}</h2>
+            <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-indigoMain">學習目標：</strong>${u.goal}</p>
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              ${tabs.map(function (t) {
+                return `<button onclick="switchTab('${t.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                  state.tab === t.id ? 'bg-indigoMain text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigoMain'
+                }">${t.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          ${tabBody}
+        </div>`;
+
+      if (state.tab === 'concepts' && u.interactiveId) {
+        initInteractiveLab(u.interactiveId);
+      }
+    }
+
+    // ==========================================
+    // 7. 九大互動數學實驗室介面（單元 1～9）
+    // ==========================================
+    function renderInteractiveLabHTML(labId) {
+      const boxCls = 'bg-gradient-to-br from-indigo-50 to-emerald-50/50 rounded-2xl p-5 sm:p-6 border border-indigo-200';
+
+      if (labId === 'lab_u1') {
+        return `<div class="${boxCls} space-y-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：分數長條切分＆倒推還原模擬器</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入分母、用掉份數與剩下的具體數量，即時繪出長條方格並反推原本總量！</p>
+            <div class="grid grid-cols-3 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-indigoMain">總分母 (2~12)</span><input id="u1Den" type="number" min="2" max="12" value="8" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-amber-700">用掉分子</span><input id="u1Used" type="number" min="1" max="11" value="3" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-emerald-700">剩餘數量</span><input id="u1RemVal" type="number" min="1" value="20" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white font-bold text-sm"/></label>
+            </div>
+            <div id="u1Result"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">🍕 假分數 ↔ 帶分數轉換小工具</h4>
+            <div class="grid grid-cols-2 gap-3 mb-2 text-xs">
+              <label><span class="font-bold text-slate-600">假分數分子</span><input id="u1ImpN" type="number" min="1" max="99" value="17" oninput="runLabU1Conv()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">分母 (2~12)</span><input id="u1ImpD" type="number" min="2" max="12" value="6" oninput="runLabU1Conv()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u1ConvRes" class="text-sm"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u2') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 A：餘數邊界尺計算器</h3>
+            <div class="grid grid-cols-2 gap-3 my-3 text-xs">
+              <label><span class="font-bold text-indigoMain">除數 (2~9)</span><input id="u2Div" type="number" min="2" max="9" value="7" oninput="runLabU2()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">商 (1~99)</span><input id="u2Quo" type="number" min="1" max="99" value="28" oninput="runLabU2()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u2ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-1">🚩 互動實驗室 B：彩旗週期定位器</h3>
+            <div class="grid grid-cols-2 gap-3 my-3 text-xs">
+              <label><span class="font-bold text-slate-600">每組顏色數 (3~6)</span><input id="u2Per" type="number" min="3" max="6" value="5" oninput="runLabU2()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-amber-700">目標第 N 個</span><input id="u2Target" type="number" min="1" max="999" value="138" oninput="runLabU2()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u2ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u3') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：火柴棒固定頭＋重複塊動態建模器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">選擇相連正多邊形並拖動數量滑桿，即時繪出紅色固定頭＋藍色重複塊並列出通則公式！</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+            <label><span class="font-bold text-slate-600">圖形形狀</span>
+              <select id="u3Sides" onchange="runLabU3()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm">
+                <option value="3">相連正三角形（每加1個＋2根）</option>
+                <option value="4" selected>相連正方形（每加1個＋3根）</option>
+                <option value="5">相連正五邊形（每加1個＋4根）</option>
+                <option value="6">相連正六邊形（每加1個＋5根）</option>
+              </select>
+            </label>
+            <label><span class="font-bold text-indigoMain">圖形數量 n ＝ <span id="u3NLbl">6</span> 個</span>
+              <input id="u3N" type="range" min="1" max="15" value="6" oninput="runLabU3()" class="mt-2.5 w-full accent-indigoMain"/>
+            </label>
+          </div>
+          <div id="u3Result"></div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u4') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-indigoMain mb-2">🧪 A. 倒半容器反推器</h3>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-indigoMain">裝滿連瓶重 (g)</span><input id="u4Full" type="number" min="10" value="950" oninput="runLabU4()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-emerald-700">倒一半後連瓶重 (g)</span><input id="u4Half" type="number" min="5" value="550" oninput="runLabU4()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u4ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-2">⚖️ B. 非標準秤面讀取器</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">1大格(g)</span><input id="u4BigG" type="number" min="10" value="100" oninput="runLabU4()" class="mt-1 w-full px-2 py-1 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">分幾小格</span><input id="u4Div" type="number" min="2" max="20" value="5" oninput="runLabU4()" class="mt-1 w-full px-2 py-1 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">整公斤</span><input id="u4Kg" type="number" min="0" value="1" oninput="runLabU4()" class="mt-1 w-full px-2 py-1 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">多幾大格</span><input id="u4BigN" type="number" min="0" value="3" oninput="runLabU4()" class="mt-1 w-full px-2 py-1 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">多幾小格</span><input id="u4SmN" type="number" min="0" value="2" oninput="runLabU4()" class="mt-1 w-full px-2 py-1 rounded border font-bold text-sm"/></label>
+            </div>
+            <div id="u4ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u5') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-indigoMain mb-2">🧪 A. 錯看差額修正器</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">運算</span><select id="u5Op" onchange="runLabU5()" class="mt-1 w-full px-2 py-1.5 rounded-lg border bg-white font-bold text-sm"><option value="add">加法 (□＋原數)</option><option value="sub">減法 (□−原數)</option></select></label>
+              <label><span class="font-bold text-emerald-700">原本數字</span><input id="u5Orig" type="number" step="0.1" value="2.8" oninput="runLabU5()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-rose-600">看錯數字</span><input id="u5Wrong" type="number" step="0.1" value="5.2" oninput="runLabU5()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">算錯結果</span><input id="u5ResIn" type="number" step="0.1" value="11.5" oninput="runLabU5()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+            </div>
+            <div id="u5ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-2">📏 B. 一位小數數線區間計數器</h3>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">起點一位小數</span><input id="u5Start" type="number" step="0.1" value="0.8" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">終點一位小數</span><input id="u5End" type="number" step="0.1" value="2.3" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border font-bold text-sm"/></label>
+            </div>
+            <div id="u5ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u6') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-indigoMain mb-2">🧪 A. 雙圓連心線互動圖</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-indigoMain">左圓半徑 r₁ ＝ <span id="u6R1L">8</span></span><input id="u6R1" type="range" min="3" max="10" value="8" oninput="runLabU6()" class="mt-1 w-full accent-indigoMain"/></label>
+              <label><span class="font-bold text-amber-700">右圓半徑 r₂ ＝ <span id="u6R2L">5</span></span><input id="u6R2" type="range" min="3" max="10" value="5" oninput="runLabU6()" class="mt-1 w-full accent-amber-500"/></label>
+              <label><span class="font-bold text-emerald-700">圓心距 d ＝ <span id="u6DL">13</span></span><input id="u6D" type="range" min="4" max="22" value="13" oninput="runLabU6()" class="mt-1 w-full accent-emeraldOk"/></label>
+            </div>
+            <div id="u6ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-2">✂️ B. 長方形剪圓計算器</h3>
+            <div class="grid grid-cols-3 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">色紙長 (cm)</span><input id="u6L" type="number" min="4" value="24" oninput="runLabU6()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">色紙寬 (cm)</span><input id="u6W" type="number" min="4" value="16" oninput="runLabU6()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">小圓半徑 (cm)</span><input id="u6Sr" type="number" min="1" value="4" oninput="runLabU6()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border font-bold text-sm"/></label>
+            </div>
+            <div id="u6ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u7') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-indigoMain mb-2">🧪 A. 火車逆運算倒推機（□ → ÷a → ＋b → ×c ＝ 終點）</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">第1關 ÷ a</span><input id="u7A" type="number" min="1" value="5" oninput="runLabU7()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">第2關 ＋ b</span><input id="u7B" type="number" min="0" value="18" oninput="runLabU7()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">第3關 × c</span><input id="u7C" type="number" min="1" value="3" oninput="runLabU7()" class="mt-1 w-full px-2 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">終點結果</span><input id="u7End" type="number" min="1" value="90" oninput="runLabU7()" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-indigo-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u7ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-2">📊 B. 和倍／差倍線段圖產生器</h3>
+            <div class="flex gap-2 mb-3">
+              <button id="u7BtnSum" onclick="setU7Mode('sum')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition">和倍問題（已知總和）</button>
+              <button id="u7BtnDiff" onclick="setU7Mode('diff')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition">差倍問題（已知差額）</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span id="u7ValLbl" class="font-bold text-slate-600">兩數總和</span><input id="u7Val" type="number" min="2" value="72" oninput="runLabU7()" class="mt-1 w-full px-3 py-1.5 rounded-lg border font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">倍數 (2~6倍)</span><input id="u7Mul" type="number" min="2" max="6" value="3" oninput="runLabU7()" class="mt-1 w-full px-3 py-1.5 rounded-lg border font-bold text-sm"/></label>
+            </div>
+            <div id="u7ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u8') {
+        return `<div class="${boxCls} space-y-4">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-indigoMain mb-2">🧪 A. 跨午夜時間軸計算器（24 時制）</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 text-xs items-end">
+              <label><span class="font-bold text-slate-600">出發時</span><input id="u8SH" type="number" min="0" max="23" value="21" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">出發分</span><input id="u8SM" type="number" min="0" max="59" value="40" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">抵達時</span><input id="u8EH" type="number" min="0" max="23" value="6" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">抵達分</span><input id="u8EM" type="number" min="0" max="59" value="15" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label class="flex items-center gap-1.5 py-2 font-bold text-rose-600 cursor-pointer"><input id="u8Cross" type="checkbox" checked onchange="runLabU8()" class="w-4 h-4 accent-rose-600"/>跨日(隔天)</label>
+            </div>
+            <div id="u8ResA"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h3 class="text-base font-extrabold text-amber-700 mb-2">🚌 B. 發車時刻表模擬器</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">首班時</span><input id="u8BH" type="number" min="0" max="23" value="9" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">首班分</span><input id="u8BM" type="number" min="0" max="59" value="10" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">間隔(分)</span><input id="u8Int" type="number" min="5" max="120" value="20" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">總班次(2~12)</span><input id="u8Cnt" type="number" min="2" max="12" value="7" oninput="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded border font-bold text-sm"/></label>
+            </div>
+            <div id="u8ResB"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u9') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：雙圈文氏圖動態模擬器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入全班總人數、喜歡 A、喜歡 B 與兩種都喜歡的人數，即時繪製雙圈文氏圖並驗證合理性！</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-xs">
+            <label><span class="font-bold text-slate-700">全班總人數</span><input id="u9Tot" type="number" min="1" value="30" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-indigoMain">喜歡 A (奶茶)</span><input id="u9A" type="number" min="0" value="18" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-amber-700">喜歡 B (紅茶)</span><input id="u9B" type="number" min="0" value="15" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-rose-600">兩種都喜歡</span><input id="u9Both" type="number" min="0" value="7" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-rose-200 bg-white font-bold text-sm"/></label>
+          </div>
+          <div id="u9Result"></div>
+        </div>`;
+      }
+
+      return '';
+    }
+
+    function initInteractiveLab(labId) {
+      if (labId === 'lab_u1') { runLabU1(); runLabU1Conv(); }
+      if (labId === 'lab_u2') runLabU2();
+      if (labId === 'lab_u3') runLabU3();
+      if (labId === 'lab_u4') runLabU4();
+      if (labId === 'lab_u5') runLabU5();
+      if (labId === 'lab_u6') runLabU6();
+      if (labId === 'lab_u7') setU7Mode(state.u7Mode);
+      if (labId === 'lab_u8') runLabU8();
+      if (labId === 'lab_u9') runLabU9();
+    }
+
+    // ==========================================
+    // 8. 九大互動實驗室演算邏輯
+    // ==========================================
+    function runLabU1() {
+      const elD = document.getElementById('u1Den');
+      if (!elD) return;
+      const den = Math.min(12, Math.max(2, parseInt(elD.value, 10) || 8));
+      const used = Math.min(den - 1, Math.max(1, parseInt(document.getElementById('u1Used').value, 10) || 3));
+      const remVal = Math.max(1, parseFloat(document.getElementById('u1RemVal').value) || 20);
+      const remParts = den - used;
+      const onePart = +(remVal / remParts).toFixed(2);
+      const totalVal = +(onePart * den).toFixed(2);
+      const cw = 360 / den;
+      let rects = '';
+      for (let i = 0; i < den; i++) {
+        const isUsed = i < used;
+        rects += `<rect x="${(10 + i * cw).toFixed(1)}" y="14" width="${cw.toFixed(1)}" height="36" fill="${isUsed ? '#E2E8F0' : '#CCFBF1'}" stroke="${isUsed ? '#64748B' : '#10B981'}" stroke-width="1.5"/>`;
+      }
+      document.getElementById('u1Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 space-y-2 text-sm">
+          <svg viewBox="0 0 380 64" class="w-full max-w-md mx-auto">${rects}</svg>
+          <p>用掉 ${F(used, den)}，剩下 <strong>${F(remParts, den)}</strong>（共 ${remParts} 份 ＝ ${remVal}）</p>
+          <p class="font-extrabold text-emeraldOk">1 份 ＝ ${remVal} ÷ ${remParts} ＝ ${onePart}　⇒　原本全部 ${den} 份 ＝ <span class="text-indigoMain text-base">${totalVal}</span></p>
+        </div>`;
+    }
+    function runLabU1Conv() {
+      const elN = document.getElementById('u1ImpN');
+      if (!elN) return;
+      const n = Math.max(1, parseInt(elN.value, 10) || 17);
+      const d = Math.min(12, Math.max(2, parseInt(document.getElementById('u1ImpD').value, 10) || 6));
+      const w = Math.floor(n / d), r = n % d;
+      const txt = w === 0 ? `真分數 ${F(n, d)}` : (r === 0 ? `整數 <strong>${w}</strong>` : `帶分數 <strong>${F(r, d, w)}</strong>（${n} ÷ ${d} ＝ ${w} … ${r}）`);
+      document.getElementById('u1ConvRes').innerHTML = `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 font-bold">${F(n, d)} ＝ ${txt}</div>`;
+    }
+
+    function runLabU2() {
+      const elD = document.getElementById('u2Div');
+      if (!elD) return;
+      const div = Math.min(9, Math.max(2, parseInt(elD.value, 10) || 7));
+      const quo = Math.max(1, parseInt(document.getElementById('u2Quo').value, 10) || 28);
+      const minV = div * quo + 1, maxV = div * quo + (div - 1);
+      document.getElementById('u2ResA').innerHTML = `
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1">
+          <p>合法非零餘數範圍：<strong>1 ～ ${div - 1}</strong></p>
+          <p>最小被除數：${div}×${quo}＋1 ＝ <strong class="text-emerald-700">${minV}</strong> ｜ 最大被除數：${div}×${quo}＋${div - 1} ＝ <strong class="text-amber-700">${maxV}</strong></p>
+        </div>`;
+
+      const per = Math.min(6, Math.max(3, parseInt(document.getElementById('u2Per').value, 10) || 5));
+      const target = Math.max(1, parseInt(document.getElementById('u2Target').value, 10) || 138);
+      const colors = [
+        { name: '紅', bg: 'bg-rose-100 text-rose-700 border-rose-300' },
+        { name: '藍', bg: 'bg-sky-100 text-sky-700 border-sky-300' },
+        { name: '黃', bg: 'bg-amber-100 text-amber-700 border-amber-300' },
+        { name: '綠', bg: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
+        { name: '紫', bg: 'bg-purple-100 text-purple-700 border-purple-300' },
+        { name: '橘', bg: 'bg-orange-100 text-orange-700 border-orange-300' }
+      ];
+      const q = Math.floor(target / per), r = target % per;
+      const hitIdx = r === 0 ? per - 1 : r - 1;
+      const chips = colors.slice(0, per).map(function (c, i) {
+        const ring = i === hitIdx ? 'ring-2 ring-indigoMain scale-105 font-extrabold' : 'opacity-70';
+        const label = i === per - 1 ? '餘0：' + c.name : '餘' + (i + 1) + '：' + c.name;
+        return `<span class="px-2.5 py-1 rounded-lg border text-xs ${c.bg} ${ring}">${label}</span>`;
+      }).join('');
+      document.getElementById('u2ResB').innerHTML = `
+        <div class="space-y-2 text-xs sm:text-sm">
+          <div class="flex flex-wrap gap-1.5">${chips}</div>
+          <p class="font-bold text-indigoMain">${target} ÷ ${per} ＝ ${q} 組 … ${r} ⇒ 第 ${target} 個是 <span class="text-base text-emeraldOk">${colors[hitIdx].name}色</span>${r === 0 ? '（整除對應最後一個！）' : ''}</p>
+        </div>`;
+    }
+
+    function runLabU3() {
+      const elS = document.getElementById('u3Sides');
+      if (!elS) return;
+      const s = parseInt(elS.value, 10) || 4;
+      const n = Math.min(15, Math.max(1, parseInt(document.getElementById('u3N').value, 10) || 6));
+      document.getElementById('u3NLbl').textContent = n;
+      const step = s - 1, total = 1 + step * n;
+      const showN = Math.min(n, 7);
+      let shapes = '<line x1="20" y1="20" x2="20" y2="62" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>';
+      for (let i = 0; i < showN; i++) {
+        const x = 24 + i * 48;
+        if (s === 3) {
+          shapes += `<polyline points="${x},62 ${x + 22},20 ${x + 44},62" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linejoin="round"/>`;
+        } else {
+          shapes += `<polyline points="${x},20 ${x + 42},20 ${x + 42},62 ${x},62" fill="none" stroke="${i % 2 ? '#10B981' : '#4F46E5'}" stroke-width="3" stroke-linejoin="round"/>`;
+        }
+      }
+      if (n > 7) shapes += `<text x="372" y="46" font-size="14" font-weight="800" fill="#64748B">… 共 ${n} 個</text>`;
+      document.getElementById('u3Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 space-y-2 text-sm">
+          <svg viewBox="0 0 440 80" class="w-full max-w-md mx-auto">${shapes}</svg>
+          <p class="font-bold text-slate-700">通則公式：固定頭 <strong>1</strong> 根 ＋ 重複塊 <strong>${step}</strong> 根 × ${n} 個</p>
+          <p class="text-base font-extrabold text-emeraldOk">1 ＋ ${step} × ${n} ＝ ${total} 根火柴棒</p>
+        </div>`;
+    }
+
+    function runLabU4() {
+      const elF = document.getElementById('u4Full');
+      if (!elF) return;
+      const full = parseFloat(elF.value) || 950;
+      const half = parseFloat(document.getElementById('u4Half').value) || 550;
+      const halfWater = full - half;
+      const allWater = halfWater * 2;
+      const bottle = full - allWater;
+      const resA = document.getElementById('u4ResA');
+      if (halfWater <= 0 || bottle < 0) {
+        resA.innerHTML = '<div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">⚠️ 數值不合理（滿瓶重須大於倒半重，且空瓶重不可小於 0）！</div>';
+      } else {
+        resA.innerHTML = `<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+          一半內容物：${full} − ${half} ＝ ${halfWater}g ｜ 全部內容物：${allWater}g ｜ 空容器重：<span class="text-indigoMain text-base">${bottle}g</span>
+        </div>`;
+      }
+
+      const bigG = Math.max(10, parseFloat(document.getElementById('u4BigG').value) || 100);
+      const div = Math.max(2, parseInt(document.getElementById('u4Div').value, 10) || 5);
+      const kg = Math.max(0, parseInt(document.getElementById('u4Kg').value, 10) || 0);
+      const bigN = Math.max(0, parseInt(document.getElementById('u4BigN').value, 10) || 0);
+      const smN = Math.max(0, parseInt(document.getElementById('u4SmN').value, 10) || 0);
+      const perSm = +(bigG / div).toFixed(2);
+      const totG = +(kg * 1000 + bigN * bigG + smN * perSm).toFixed(2);
+      document.getElementById('u4ResB').innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+        每小格 ＝ ${bigG} ÷ ${div} ＝ ${perSm}g ⇒ 總重 ＝ <span class="text-indigoMain text-base">${totG} 公克</span>（${Math.floor(totG / 1000)} 公斤 ${+(totG % 1000).toFixed(2)} 公克）
+      </div>`;
+    }
+
+    function runLabU5() {
+      const elOp = document.getElementById('u5Op');
+      if (!elOp) return;
+      const op = elOp.value;
+      const orig = parseFloat(document.getElementById('u5Orig').value) || 0;
+      const wrong = parseFloat(document.getElementById('u5Wrong').value) || 0;
+      const resIn = parseFloat(document.getElementById('u5ResIn').value) || 0;
+      const diff = +(wrong - orig).toFixed(1);
+      const correct = op === 'add' ? +(resIn - diff).toFixed(1) : +(resIn + diff).toFixed(1);
+      const baseNum = op === 'add' ? +(resIn - wrong).toFixed(1) : +(resIn + wrong).toFixed(1);
+      const msg = op === 'add'
+        ? (diff >= 0 ? `多加了 ${diff}，往回減 ${diff}` : `少加了 ${Math.abs(diff)}，補加 ${Math.abs(diff)}`)
+        : (diff >= 0 ? `多減了 ${diff}，補加回 ${diff}` : `少減了 ${Math.abs(diff)}，再減 ${Math.abs(diff)}`);
+      document.getElementById('u5ResA').innerHTML = `<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+        ${msg} ⇒ 正確答案 ＝ <span class="text-indigoMain text-base">${correct}</span>（驗算原數 □ ＝ ${baseNum}）
+      </div>`;
+
+      const s = Math.round((parseFloat(document.getElementById('u5Start').value) || 0.8) * 10);
+      const e = Math.round((parseFloat(document.getElementById('u5End').value) || 2.3) * 10);
+      const resB = document.getElementById('u5ResB');
+      if (e <= s) {
+        resB.innerHTML = '<div class="p-2.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">⚠️ 終點須大於起點！</div>';
+      } else {
+        const excl = e - s - 1, incl = e - s + 1;
+        resB.innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+          從 ${(s / 10).toFixed(1)} (${s}個0.1) 到 ${(e / 10).toFixed(1)} (${e}個0.1)：不含兩端共 <span class="text-indigoMain text-base">${excl} 個</span>刻度點（含兩端共 ${incl} 個）
+        </div>`;
+      }
+    }
+
+    function runLabU6() {
+      const elR1 = document.getElementById('u6R1');
+      if (!elR1) return;
+      const r1 = parseInt(elR1.value, 10) || 8;
+      const r2 = parseInt(document.getElementById('u6R2').value, 10) || 5;
+      const d = parseInt(document.getElementById('u6D').value, 10) || 13;
+      document.getElementById('u6R1L').textContent = r1;
+      document.getElementById('u6R2L').textContent = r2;
+      document.getElementById('u6DL').textContent = d;
+      const status = d < r1 + r2 ? '部分重疊' : (d === r1 + r2 ? '緊靠外切' : '兩圓分離');
+      const totalW = Math.max(r1, d - r2) + Math.max(r2, d - r1) > 0 ? Math.max(2 * r1, 2 * r2, r1 + d + r2) : r1 + d + r2;
+      const sc = 8;
+      const cx1 = 100, cx2 = 100 + d * sc;
+      document.getElementById('u6ResA').innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2 text-xs sm:text-sm">
+          <svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto">
+            <circle cx="${cx1}" cy="60" r="${r1 * sc}" fill="#EEF2FF" fill-opacity="0.7" stroke="#4F46E5" stroke-width="2"/>
+            <circle cx="${cx2}" cy="60" r="${r2 * sc}" fill="#FEF3C7" fill-opacity="0.7" stroke="#F59E0B" stroke-width="2"/>
+            <line x1="${cx1}" y1="60" x2="${cx2}" y2="60" stroke="#10B981" stroke-width="2.5"/>
+            <circle cx="${cx1}" cy="60" r="3" fill="#4F46E5"/><circle cx="${cx2}" cy="60" r="3" fill="#B45309"/>
+          </svg>
+          <p class="font-bold text-center text-indigoMain">狀態：<span class="text-emeraldOk">${status}</span> ｜ 最左到最右總寬度 ＝ <span class="text-base">${totalW} cm</span></p>
+        </div>`;
+
+      const L = Math.max(4, parseFloat(document.getElementById('u6L').value) || 24);
+      const W = Math.max(4, parseFloat(document.getElementById('u6W').value) || 16);
+      const sr = Math.max(1, parseFloat(document.getElementById('u6Sr').value) || 4);
+      const sd = sr * 2, nL = Math.floor(L / sd), nW = Math.floor(W / sd);
+      document.getElementById('u6ResB').innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+        最大圓直徑＝${Math.min(L, W)} cm（半徑 ${Math.min(L, W) / 2} cm）｜ 剪直徑 ${sd} cm 小圓：${nL} × ${nW} ＝ <span class="text-indigoMain text-base">${nL * nW} 個</span>
+      </div>`;
+    }
+
+    function setU7Mode(m) {
+      state.u7Mode = m;
+      const b1 = document.getElementById('u7BtnSum'), b2 = document.getElementById('u7BtnDiff'), lbl = document.getElementById('u7ValLbl');
+      if (b1 && b2) {
+        b1.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition ' + (m === 'sum' ? 'bg-indigoMain text-white' : 'bg-slate-100 text-slate-600');
+        b2.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition ' + (m === 'diff' ? 'bg-indigoMain text-white' : 'bg-slate-100 text-slate-600');
+      }
+      if (lbl) lbl.textContent = m === 'sum' ? '兩數總和' : '兩數差額';
+      runLabU7();
+    }
+    function runLabU7() {
+      const elA = document.getElementById('u7A');
+      if (!elA) return;
+      const a = Math.max(1, parseFloat(elA.value) || 5);
+      const b = Math.max(0, parseFloat(document.getElementById('u7B').value) || 18);
+      const c = Math.max(1, parseFloat(document.getElementById('u7C').value) || 3);
+      const end = parseFloat(document.getElementById('u7End').value) || 90;
+      const s1 = +(end / c).toFixed(2), s2 = +(s1 - b).toFixed(2), orig = +(s2 * a).toFixed(2);
+      document.getElementById('u7ResA').innerHTML = `<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+        倒推：${end} ÷ ${c} ＝ ${s1} → ${s1} − ${b} ＝ ${s2} → ${s2} × ${a} ＝ <span class="text-indigoMain text-base">□ ＝ ${orig}</span>
+      </div>`;
+
+      const val = Math.max(1, parseFloat(document.getElementById('u7Val').value) || 72);
+      const mul = Math.min(6, Math.max(2, parseInt(document.getElementById('u7Mul').value, 10) || 3));
+      const parts = state.u7Mode === 'sum' ? mul + 1 : mul - 1;
+      const small = +(val / parts).toFixed(2), big = +(small * mul).toFixed(2);
+      let bigBlocks = '';
+      for (let i = 0; i < mul; i++) bigBlocks += `<rect x="${60 + i * 54}" y="48" width="52" height="22" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>`;
+      document.getElementById('u7ResB').innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2 text-xs sm:text-sm">
+          <svg viewBox="0 0 400 80" class="w-full max-w-md mx-auto">
+            <text x="12" y="29" font-size="11.5" font-weight="700" fill="#4F46E5">較小</text>
+            <rect x="60" y="14" width="52" height="22" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/>
+            <text x="12" y="63" font-size="11.5" font-weight="700" fill="#B45309">較大</text>
+            ${bigBlocks}
+          </svg>
+          <p class="font-bold text-center">對應份數 ＝ ${parts} 份 ⇒ 較小量 ＝ <span class="text-indigoMain">${small}</span>，較大量 ＝ <span class="text-emeraldOk">${big}</span></p>
+        </div>`;
+    }
+
+    function runLabU8() {
+      const elSH = document.getElementById('u8SH');
+      if (!elSH) return;
+      const sh = Math.min(23, Math.max(0, parseInt(elSH.value, 10) || 0));
+      const sm = Math.min(59, Math.max(0, parseInt(document.getElementById('u8SM').value, 10) || 0));
+      const eh = Math.min(23, Math.max(0, parseInt(document.getElementById('u8EH').value, 10) || 0));
+      const em = Math.min(59, Math.max(0, parseInt(document.getElementById('u8EM').value, 10) || 0));
+      const cross = document.getElementById('u8Cross').checked;
+      const sMin = sh * 60 + sm, eMin = eh * 60 + em;
+      let diff = cross ? (1440 - sMin + eMin) : (eMin - sMin);
+      const resA = document.getElementById('u8ResA');
+      if (diff < 0) {
+        resA.innerHTML = '<div class="p-2.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">⚠️ 同日抵達時刻不可早於出發時刻（若為隔天請勾選跨日）！</div>';
+      } else {
+        const dH = Math.floor(diff / 60), dM = diff % 60;
+        const segTxt = cross ? `今天剩 ${Math.floor((1440 - sMin) / 60)}時${(1440 - sMin) % 60}分 ＋ 明天過 ${eh}時${em}分 ＝ ` : '';
+        resA.innerHTML = `<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+          ${segTxt}總經過時間 ＝ <span class="text-indigoMain text-base">${dH} 小時 ${dM} 分鐘</span>
+        </div>`;
+      }
+
+      const bh = Math.min(23, Math.max(0, parseInt(document.getElementById('u8BH').value, 10) || 9));
+      const bm = Math.min(59, Math.max(0, parseInt(document.getElementById('u8BM').value, 10) || 10));
+      const intv = Math.max(5, parseInt(document.getElementById('u8Int').value, 10) || 20);
+      const cnt = Math.min(12, Math.max(2, parseInt(document.getElementById('u8Cnt').value, 10) || 7));
+      let list = [];
+      for (let i = 0; i < cnt; i++) {
+        const t = (bh * 60 + bm + i * intv) % 1440;
+        const hh = String(Math.floor(t / 60)).padStart(2, '0'), mm = String(t % 60).padStart(2, '0');
+        list.push(`<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigoMain font-bold text-xs">第${i + 1}班 ${hh}:${mm}</span>`);
+      }
+      document.getElementById('u8ResB').innerHTML = `
+        <div class="space-y-2 text-xs sm:text-sm">
+          <p class="font-bold text-amber-800">共 ${cnt} 班車 → 中間有 <strong>${cnt - 1} 個間隔</strong>（總經過 ${(cnt - 1) * intv} 分鐘）</p>
+          <div class="flex flex-wrap gap-1.5">${list.join('')}</div>
+        </div>`;
+    }
+
+    function runLabU9() {
+      const elT = document.getElementById('u9Tot');
+      if (!elT) return;
+      const tot = Math.max(1, parseInt(elT.value, 10) || 30);
+      const a = Math.max(0, parseInt(document.getElementById('u9A').value, 10) || 0);
+      const b = Math.max(0, parseInt(document.getElementById('u9B').value, 10) || 0);
+      const both = Math.max(0, parseInt(document.getElementById('u9Both').value, 10) || 0);
+      const onlyA = a - both, onlyB = b - both, union = onlyA + both + onlyB, neither = tot - union;
+      const res = document.getElementById('u9Result');
+      if (onlyA < 0 || onlyB < 0 || neither < 0) {
+        res.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">⚠️ 人數設定不合理（交集不可大於單項人數，且圈內總人數不可超過全班）！</div>';
+        return;
+      }
+      res.innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 space-y-2 text-sm">
+          <svg viewBox="0 0 420 118" class="w-full max-w-md mx-auto">
+            <rect x="10" y="8" width="400" height="102" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+            <circle cx="155" cy="59" r="40" fill="#EEF2FF" fill-opacity="0.8" stroke="#4F46E5" stroke-width="2"/>
+            <circle cx="225" cy="59" r="40" fill="#FEF3C7" fill-opacity="0.8" stroke="#F59E0B" stroke-width="2"/>
+            <text x="135" y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4F46E5">只愛A</text><text x="135" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">${onlyA}</text>
+            <text x="190" y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="#EF4444">都愛</text><text x="190" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#EF4444">${both}</text>
+            <text x="245" y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">只愛B</text><text x="245" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">${onlyB}</text>
+            <text x="345" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">圈外都不愛</text><text x="345" y="74" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">${neither} 人</text>
+          </svg>
+          <p class="text-center font-bold text-slate-700">容斥速算：至少愛一種 ＝ ${a} ＋ ${b} − ${both} ＝ <strong class="text-indigoMain">${union} 人</strong> ｜ 都不愛 ＝ <strong class="text-emeraldOk">${neither} 人</strong></p>
+        </div>`;
+    }
+
+    // ==========================================
+    // 9. 全域互動事件與安全初始化
+    // ==========================================
+    function switchView(view) {
+      state.view = view;
+      state.tab = 'concepts';
+      closeMobileSidebar();
+      renderSidebar();
+      if (view === 'dashboard') renderDashboard();
+      else renderUnit(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function switchTab(tabId) {
+      state.tab = tabId;
+      renderUnit(state.view);
+    }
+    function toggleBox(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+    function toggleComplete(key) {
+      state.completed[key] = !state.completed[key];
+      if (!state.completed[key]) delete state.completed[key];
+      saveProgress();
+      renderSidebar();
+      renderUnit(state.view);
+      showToast(state.completed[key] ? '🎉 已標記學會並儲存進度' : '已取消標記');
+    }
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    Object.assign(window, {
+      switchView: switchView,
+      switchTab: switchTab,
+      toggleBox: toggleBox,
+      toggleComplete: toggleComplete,
+      openResetModal: openResetModal,
+      closeResetModal: closeResetModal,
+      runLabU1: runLabU1,
+      runLabU1Conv: runLabU1Conv,
+      runLabU2: runLabU2,
+      runLabU3: runLabU3,
+      runLabU4: runLabU4,
+      runLabU5: runLabU5,
+      runLabU6: runLabU6,
+      setU7Mode: setU7Mode,
+      runLabU7: runLabU7,
+      runLabU8: runLabU8,
+      runLabU9: runLabU9
+    });
+
+    function initApp() {
+      try {
+        document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+        document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          state.completed = {};
+          saveProgress();
+          closeResetModal();
+          renderSidebar();
+          renderDashboard();
+          showToast('已重設所有學習進度');
+        });
+        renderSidebar();
+        renderDashboard();
+      } catch (err) {
+        console.error('初始化失敗:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
